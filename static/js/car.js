@@ -18,32 +18,53 @@ document.addEventListener('DOMContentLoaded', async () => {
     // 2. Генерируем слайды для карусели
     const wrapper = document.getElementById('swiper-wrapper');
     if (wrapper) {
+          // 2. Генерируем слайды для карусели
+    const wrapper = document.getElementById('swiper-wrapper');
+    if (wrapper) {
       const mainImg = car.image_url ? `/static/${car.image_url}` : '/static/img/logo.svg';
       
-      // Формируем пути к доп. картинкам (если их нет, они просто не загрузятся)
       const pathParts = car.image_url.split('.');
       const baseName = pathParts[0];
       const extension = pathParts[1];
       
-      const images = [
+      const possibleImages = [
         mainImg,
         `/static/${baseName}-2.${extension}`,
         `/static/${baseName}-3.${extension}`
       ];
 
-      wrapper.innerHTML = images.map(imgSrc => `
-        <div class="swiper-slide">
-          <img src="${imgSrc}" alt="${car.brand} ${car.model}" 
-               onerror="this.parentElement.style.display='none';">
-        </div>
-      `).join('');
+      // Функция проверки существования картинки
+      const checkImage = (url) => {
+        return new Promise((resolve) => {
+          const img = new Image();
+          img.onload = () => resolve(url); // Картинка есть
+          img.onerror = () => resolve(null); // Картинки нет
+          img.src = url;
+        });
+      };
 
-      // Инициализируем Swiper
-      new Swiper(".mySwiper", {
-        loop: false, 
-        pagination: { el: ".swiper-pagination", clickable: true },
-        navigation: { nextEl: ".swiper-button-next", prevEl: ".swiper-button-prev" },
+      // Проверяем все картинки параллельно
+      Promise.all(possibleImages.map(checkImage)).then(validImages => {
+        // Оставляем только те, которые реально существуют
+        const filteredImages = validImages.filter(url => url !== null);
+        
+        // Если вдруг вообще ничего не загрузилось, ставим заглушку
+        const finalImages = filteredImages.length > 0 ? filteredImages : ['/static/img/logo.svg'];
+
+        wrapper.innerHTML = finalImages.map(imgSrc => `
+          <div class="swiper-slide">
+            <img src="${imgSrc}" alt="${car.brand} ${car.model}">
+          </div>
+        `).join('');
+
+        // Инициализируем Swiper (loop включаем только если картинок больше 1)
+        new Swiper(".mySwiper", {
+          loop: finalImages.length > 1, 
+          pagination: { el: ".swiper-pagination", clickable: true },
+          navigation: { nextEl: ".swiper-button-next", prevEl: ".swiper-button-prev" },
+        });
       });
+    }
     }
 
     // 3. Заполняем характеристики
