@@ -11,13 +11,16 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (!res.ok) throw new Error('Не найдено');
     const car = await res.json();
 
+    // 1. Заполняем основные данные (текст)
+    document.getElementById('car-title').textContent = `${car.brand} ${car.model} ${car.year}`;
+    document.getElementById('car-price').textContent = `${car.price.toLocaleString('ru-RU')} ₽`;
+    
     // 2. Генерируем слайды для карусели
     const wrapper = document.getElementById('swiper-wrapper');
     if (wrapper) {
-      // Берем главную картинку
       const mainImg = car.image_url ? `/static/${car.image_url}` : '/static/img/logo.svg';
       
-      // Формируем пути к доп. картинкам
+      // Формируем пути к доп. картинкам (если их нет, они просто не загрузятся)
       const pathParts = car.image_url.split('.');
       const baseName = pathParts[0];
       const extension = pathParts[1];
@@ -35,21 +38,15 @@ document.addEventListener('DOMContentLoaded', async () => {
         </div>
       `).join('');
 
-      // Инициализируем Swiper (добавляем проверку на количество слайдов)
+      // Инициализируем Swiper
       new Swiper(".mySwiper", {
-        loop: false, // Отключаем loop, чтобы не было предупреждений, если фото мало
-        pagination: {
-          el: ".swiper-pagination",
-          clickable: true,
-        },
-        navigation: {
-          nextEl: ".swiper-button-next",
-          prevEl: ".swiper-button-prev",
-        },
+        loop: false, 
+        pagination: { el: ".swiper-pagination", clickable: true },
+        navigation: { nextEl: ".swiper-button-next", prevEl: ".swiper-button-prev" },
       });
     }
 
-    // 4. Заполняем характеристики (ВАЖНО: это должно быть ПОСЛЕ карусели)
+    // 3. Заполняем характеристики
     document.getElementById('car-specs').innerHTML = `
       <li><span>Марка</span> <strong>${car.brand}</strong></li>
       <li><span>Модель</span> <strong>${car.model}</strong></li>
@@ -62,51 +59,21 @@ document.addEventListener('DOMContentLoaded', async () => {
       <li><span>Пробег</span> <strong>${car.mileage.toLocaleString('ru-RU')} км</strong></li>
     `;
 
-    // 5. Показываем контент
+    // 4. Показываем контент и настраиваем кнопки
     document.getElementById('car-content').style.display = 'grid';
     document.getElementById('btn-contact').href = `contact-seller.html?car_id=${car.id}`;
     
-    // ... дальше идет логика кнопки "Добавить в сравнение" ...
-    document.getElementById('car-price').textContent = `${car.price.toLocaleString('ru-RU')} ₽`;
-    
-    document.getElementById('car-specs').innerHTML = `
-      <li><span>Марка</span> <strong>${car.brand}</strong></li>
-      <li><span>Модель</span> <strong>${car.model}</strong></li>
-      <li><span>Год выпуска</span> <strong>${car.year}</strong></li>
-      <li><span>Тип кузова</span> <strong>${car.body}</strong></li>
-      <li><span>Двигатель</span> <strong>${car.engine}</strong></li>
-      <li><span>Мощность</span> <strong>${car.power} л.с.</strong></li>
-      <li><span>Коробка передач</span> <strong>${car.transmission}</strong></li>
-      <li><span>Привод</span> <strong>${car.drive}</strong></li>
-      <li><span>Пробег</span> <strong>${car.mileage.toLocaleString('ru-RU')} км</strong></li>
-    `;
-
-    document.getElementById('car-content').style.display = 'grid';
-    document.getElementById('btn-contact').href = `contact-seller.html?car_id=${car.id}`;
-
+    // 5. Сохранение в историю
     try {
       const historyKey = 'carshop_history';
       let history = JSON.parse(localStorage.getItem(historyKey) || '[]');
-      
       history = history.filter(item => item.id !== car.id);
-      
-      history.unshift({
-        id: car.id,
-        brand: car.brand,
-        model: car.model,
-        price: car.price,
-        image_url: car.image_url,
-        year: car.year
-      });
-      
+      history.unshift({ id: car.id, brand: car.brand, model: car.model, price: car.price, image_url: car.image_url, year: car.year });
       history = history.slice(0, 10);
-      
       localStorage.setItem(historyKey, JSON.stringify(history));
-      console.log('История посещений обновлена');
-    } catch (e) {
-      console.error('Ошибка сохранения истории', e);
-    }
+    } catch (e) { console.error('Ошибка истории', e); }
 
+    // 6. Логика кнопки "В сравнение"
     const btnFav = document.getElementById('btn-favorite');
     let isFavorite = false;
 
@@ -147,7 +114,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     btnFav.addEventListener('click', async () => {
       const method = isFavorite ? 'DELETE' : 'POST';
       const url = isFavorite ? `/api/favorites/${car.id}` : '/api/favorites';
-      
       const fetchOptions = { method };
       if (!isFavorite) {
         fetchOptions.headers = { 'Content-Type': 'application/json' };
@@ -174,6 +140,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
 
   } catch (e) {
+    console.error('Критическая ошибка при загрузке машины:', e);
     document.getElementById('car-title').textContent = 'Автомобиль не найден';
   }
 });

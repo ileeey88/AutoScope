@@ -542,10 +542,9 @@ h3 { font-size: 1.05rem; margin: 0 0 0.5rem; }
   width: 100%;
   height: 400px;
   object-fit: cover;
-  max-height: 500px; /* Ограничиваем высоту, чтобы не было слишком огромным */
+  max-height: 500px; 
 }
 
-/* Стрелки Swiper (перекрашиваем под наш стиль) */
 .swiper-button-next,
 .swiper-button-prev {
   color: var(--color-accent) !important;
