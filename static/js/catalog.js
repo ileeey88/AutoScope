@@ -224,7 +224,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       
       await refreshFavorites();
     } else if (res.status === 401) {
-      window.location.href = 'login.html';
+      document.getElementById('auth-modal').classList.remove('hidden');
     } else {
       alert('Ошибка при добавлении');
     }

@@ -436,7 +436,7 @@ h3 { font-size: 1.05rem; margin: 0 0 0.5rem; }
   display: flex;
   gap: 1rem;
   flex-wrap: wrap;
-  padding-top: 1.5rem;
+  padding-top: 1rem;
 }
 
 .car-actions .btn {
@@ -643,4 +643,70 @@ h3 { font-size: 1.05rem; margin: 0 0 0.5rem; }
 /* Точки пагинации */
 .swiper-pagination-bullet-active {
   background: var(--color-accent) !important;
+}
+/* --- Модальное окно авторизации --- */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.6); /* Затемнение фона */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+/* Скрываем окно, если есть класс hidden */
+.modal-overlay.hidden {
+  display: none !important;
+}
+
+.modal-content {
+  background: var(--color-surface);
+  padding: 2rem;
+  border-radius: var(--radius);
+  width: 100%;
+  max-width: 400px; /* Ограничиваем ширину окна */
+  position: relative;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+}
+
+.modal-close {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  cursor: pointer;
+  color: var(--color-muted);
+}
+
+.modal-tabs {
+  display: flex;
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.modal-tab {
+  flex: 1;
+  padding: 0.75rem;
+  background: none;
+  border: none;
+  font-size: 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--color-muted);
+  border-bottom: 3px solid transparent;
+}
+
+.modal-tab.active {
+  color: var(--color-accent);
+  border-bottom-color: var(--color-accent);
+}
+
+.modal-form .field {
+  margin-bottom: 1rem;
 }

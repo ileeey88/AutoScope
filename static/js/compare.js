@@ -3,7 +3,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   try {
     const res = await fetch('/api/favorites');
     if (res.status === 401) {
-      container.innerHTML = '<p>Пожалуйста, <a href="login.html">войдите</a>, чтобы увидеть список сравнения.</p>';
+      document.getElementById('auth-modal').classList.remove('hidden');
       return;
     }
     const cars = await res.json();

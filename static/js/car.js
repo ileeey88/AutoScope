@@ -155,7 +155,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
         await updateHeaderCounter();
       } else if (actionRes.status === 401) {
-        window.location.href = 'login.html';
+        document.getElementById('auth-modal').classList.remove('hidden');
       } else {
         alert('Произошла ошибка. Попробуйте позже.');
       }
