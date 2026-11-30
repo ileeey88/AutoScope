@@ -37,7 +37,7 @@ app.add_middleware(
 )
 
 # --- Раздача статики и страниц ---
-BASE_DIR = Path(__file__).resolve().parent.parent
+BASE_DIR = Path("/app")
 STATIC_DIR = BASE_DIR / "static"
 STATIC_DIR.mkdir(exist_ok=True)
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
@@ -53,11 +53,10 @@ def require_user(request: Request) -> int:
     return user_id
 
 # --- Раздача HTML ---
-@app.get("/")
+app.mount("/", StaticFiles(directory=BASE_DIR, html=True), name="static")
 def read_index():
     return FileResponse(BASE_DIR / "index.html")
 
-@app.get("/{page}.html")
 def read_page(page: str):
     file_path = BASE_DIR / f"{page}.html"
     if file_path.exists():
