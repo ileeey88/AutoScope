@@ -445,6 +445,10 @@ h3 { font-size: 1.05rem; margin: 0 0 0.5rem; }
   flex: 1; /* Кнопки растянутся равномерно */
   min-width: 200px;
 }
+/* Убираем пунктир у последней характеристики в списке */
+.spec-list li:last-child {
+  border-bottom: none;
+}
 
 /* Адаптив для мобилок */
 @media (max-width: 600px) {
