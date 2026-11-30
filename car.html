@@ -33,31 +33,41 @@
 
   <main class="container">
     <h1 id="car-title">Загрузка...</h1>
-    <div class="car-layout" id="car-content" style="display:none;">
-      <figure class="car-gallery">
-          <div class="swiper mySwiper">
-          <div class="swiper-wrapper" id="swiper-wrapper">
-            <!-- Слайды будут генерироваться в JS -->
-          </div>
-          
-          <!-- Кнопки навигации (стрелки) -->
+        <div class="car-single-layout" id="car-content" style="display:none;">
+      
+      <!-- Карусель (на всю ширину) -->
+      <div class="car-top-gallery">
+        <div class="swiper mySwiper">
+          <div class="swiper-wrapper" id="swiper-wrapper"></div>
           <div class="swiper-button-next"></div>
           <div class="swiper-button-prev"></div>
-          
-          <!-- Точки-индикаторы (пагинация) -->
           <div class="swiper-pagination"></div>
         </div>
-      </figure>
-      <section class="car-info">
-        <h2 id="spec-title">Характеристики</h2>
-        <p class="price-tag" id="car-price"></p>
-        <ul class="spec-list" id="car-specs">
-        </ul>
+      </div>
+
+      <!-- Основная информация -->
+      <div class="car-info-panel">
+        <div class="car-header-row">
+          <h2 id="spec-title">Характеристики</h2>
+          <p class="price-tag" id="car-price"></p>
+        </div>
+
+        <div class="car-description">
+          <h3>Описание</h3>
+          <p id="car-description-text"></p>
+        </div>
+
+        <div class="car-specs-block">
+          <h3>Основные параметры</h3>
+          <ul class="spec-list" id="car-specs"></ul>
+        </div>
+
         <div class="car-actions">
           <button class="btn btn--ghost" id="btn-favorite">Добавить к сравнению</button>
           <a class="btn" id="btn-contact" href="#">Связаться с продавцом</a>
         </div>
-      </section>
+      </div>
+
     </div>
   </main>
 

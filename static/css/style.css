@@ -362,20 +362,102 @@ h3 { font-size: 1.05rem; margin: 0 0 0.5rem; }
 #empty-notice { text-align: center; }
 
 /* Страница авто */
-
-.car-layout {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1.1rem;
-}
-
-.car-gallery, .car-info {
+/* --- Новая страница автомобиля (одним блоком) --- */
+.car-single-layout {
+  display: flex;
+  flex-direction: column;
+  max-width: 800px; /* Ограничиваем ширину, чтобы было как в истории */
+  margin: 0 auto;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
+  overflow: hidden; /* Чтобы фото не вылезало за скругления */
+  box-shadow: var(--shadow);
+}
+
+/* Верхняя часть с каруселью */
+.car-top-gallery {
+  width: 100%;
+  height: 450px; /* Фиксируем высоту, чтобы не прыгало */
+  background: #e9eef2;
+}
+
+.car-top-gallery .swiper {
+  height: 100%;
+}
+
+.car-top-gallery .swiper-slide img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* Заполняет блок без искажений */
+}
+
+/* Нижняя часть с текстом */
+.car-info-panel {
   padding: 1.5rem;
   display: flex;
   flex-direction: column;
+  gap: 1.5rem;
+}
+
+.car-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  border-bottom: 1px dashed var(--color-border);
+  padding-bottom: 1rem;
+}
+
+.car-header-row h2 {
+  margin: 0;
+}
+
+.car-header-row .price-tag {
+  margin: 0;
+  font-size: 1.8rem;
+}
+
+.car-description h3,
+.car-specs-block h3 {
+  margin: 0 0 0.5rem 0;
+  font-size: 1.1rem;
+  color: var(--color-muted);
+}
+
+.car-description p {
+  margin: 0;
+  line-height: 1.6;
+}
+
+/* Кнопки */
+.car-actions {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+  border-top: 1px dashed var(--color-border);
+  padding-top: 1.5rem;
+}
+
+.car-actions .btn {
+  flex: 1; /* Кнопки растянутся равномерно */
+  min-width: 200px;
+}
+
+/* Адаптив для мобилок */
+@media (max-width: 600px) {
+  .car-top-gallery {
+    height: 250px; /* Уменьшаем фото на телефоне */
+  }
+  .car-header-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .car-actions .btn {
+    width: 100%;
+  }
 }
 
 .car-page-photo { border-radius: var(--radius); }

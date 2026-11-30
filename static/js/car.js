@@ -14,6 +14,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     // 1. Заполняем основные данные (текст)
     document.getElementById('car-title').textContent = `${car.brand} ${car.model} ${car.year}`;
     document.getElementById('car-price').textContent = `${car.price.toLocaleString('ru-RU')} ₽`;
+    document.getElementById('car-description-text').textContent = car.description;
     
     // 2. Генерируем слайды для карусели
     const wrapper = document.getElementById('swiper-wrapper');
@@ -70,6 +71,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     // 3. Заполняем характеристики
     document.getElementById('car-specs').innerHTML = `
       <li><span>Марка</span> <strong>${car.brand}</strong></li>
+      <li><span>Марка</span> <strong>${car.brand}</strong></li>
       <li><span>Модель</span> <strong>${car.model}</strong></li>
       <li><span>Год выпуска</span> <strong>${car.year}</strong></li>
       <li><span>Тип кузова</span> <strong>${car.body}</strong></li>
@@ -78,6 +80,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       <li><span>Коробка передач</span> <strong>${car.transmission}</strong></li>
       <li><span>Привод</span> <strong>${car.drive}</strong></li>
       <li><span>Пробег</span> <strong>${car.mileage.toLocaleString('ru-RU')} км</strong></li>
+      <li><span>Марка</span> <strong>${car.brand}</strong></li>
     `;
 
     // 4. Показываем контент и настраиваем кнопки
