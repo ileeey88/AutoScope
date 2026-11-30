@@ -37,7 +37,7 @@ app.add_middleware(
 )
 
 # --- Раздача статики и страниц ---
-BASE_DIR = Path("/app")
+BASE_DIR = Path(__file__).resolve().parent.parent
 STATIC_DIR = BASE_DIR / "static"
 STATIC_DIR.mkdir(exist_ok=True)
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
@@ -181,3 +181,4 @@ def api_create_inquiry(payload: InquiryIn):
     )
 
     return {"ok": True, "inquiry_id": inquiry_id}
+app.mount("/", StaticFiles(directory=BASE_DIR, html=True), name="static")
