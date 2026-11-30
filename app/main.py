@@ -36,15 +36,13 @@ app.add_middleware(
     https_only=False,  # На хостинге с HTTPS можно поставить True
 )
 
-# --- Определение путей (работает и в Docker, и локально) ---
-# __file__ -> app/main.py
-# .parent -> app
-# .parent.parent -> корень проекта (где лежат index.html и static)
-BASE_DIR = Path(__file__).resolve().parent.parent
-STATIC_DIR = BASE_DIR / "static"
+# --- Раздача статики ---
+# Жестко указываем путь /app, так как в Dockerfile у нас WORKDIR /app
+BASE_DIR = "/app"
+STATIC_DIR = os.path.join(BASE_DIR, "static")
 
-# Создаем папку static, если её вдруг нет
-STATIC_DIR.mkdir(exist_ok=True)
+# Монтируем статику (CSS, JS, картинки)
+app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 # Хелперы для сессии
 def current_user_id(request: Request) -> int | None:
@@ -56,8 +54,7 @@ def require_user(request: Request) -> int:
         raise HTTPException(status_code=401, detail="Требуется вход в систему")
     return user_id
 
-# --- API МАРШРУТЫ ---
-# ВАЖНО: Все API-маршруты должны быть объявлены ДО раздачи статики, иначе FastAPI перехватит их.
+# --- API ---
 
 @app.get("/api/health")
 def health():
@@ -68,7 +65,7 @@ def health():
 async def get_exchange_rate():
     url = "https://www.cbr-xml-daily.ru/daily_json.js"
     try:
-        # trust_env=False отключает использование системных прокси (проблема на Render/Dockhost)
+        # trust_env=False отключает использование системных прокси (лечит 502 на некоторых хостингах)
         async with httpx.AsyncClient(timeout=15.0, trust_env=False) as client:
             response = await client.get(url)
             response.raise_for_status()
@@ -178,11 +175,16 @@ def api_create_inquiry(payload: InquiryIn):
     return {"ok": True, "inquiry_id": inquiry_id}
 
 
-# --- РАЗДАЧА СТАТИКИ И HTML (В САМОМ КОНЦЕ!) ---
 
-# 1. Подключаем папку со стилями и скриптами
-app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+@app.get("/")
+def read_index():
+    # Возвращаем главную страницу по абсолютному пути
+    return FileResponse(os.path.join(BASE_DIR, "index.html"))
 
-# 2. Подключаем раздачу HTML-файлов из корня проекта.
-# html=True автоматически отдаст index.html при запросе на "/"
-app.mount("/", StaticFiles(directory=BASE_DIR, html=True), name="pages")
+@app.get("/{page}.html")
+def read_page(page: str):
+    # Возвращаем запрошенную страницу (например, catalog.html)
+    file_path = os.path.join(BASE_DIR, f"{page}.html")
+    if os.path.exists(file_path):
+        return FileResponse(file_path)
+    raise HTTPException(status_code=404, detail="Page not found")
