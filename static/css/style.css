@@ -436,18 +436,12 @@ h3 { font-size: 1.05rem; margin: 0 0 0.5rem; }
   display: flex;
   gap: 1rem;
   flex-wrap: wrap;
-  margin-top: 1rem;
-  border-top: 1px dashed var(--color-border);
   padding-top: 1.5rem;
 }
 
 .car-actions .btn {
   flex: 1; /* Кнопки растянутся равномерно */
   min-width: 200px;
-}
-/* Убираем пунктир у последней характеристики в списке */
-.spec-list li:last-child {
-  border-bottom: none;
 }
 
 /* Адаптив для мобилок */
