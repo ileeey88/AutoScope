@@ -71,7 +71,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     // 3. Заполняем характеристики
     document.getElementById('car-specs').innerHTML = `
       <li><span>Марка</span> <strong>${car.brand}</strong></li>
-      <li><span>Марка</span> <strong>${car.brand}</strong></li>
       <li><span>Модель</span> <strong>${car.model}</strong></li>
       <li><span>Год выпуска</span> <strong>${car.year}</strong></li>
       <li><span>Тип кузова</span> <strong>${car.body}</strong></li>
@@ -80,7 +79,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       <li><span>Коробка передач</span> <strong>${car.transmission}</strong></li>
       <li><span>Привод</span> <strong>${car.drive}</strong></li>
       <li><span>Пробег</span> <strong>${car.mileage.toLocaleString('ru-RU')} км</strong></li>
-      <li><span>Марка</span> <strong>${car.brand}</strong></li>
     `;
 
     // 4. Показываем контент и настраиваем кнопки
