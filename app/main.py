@@ -75,7 +75,7 @@ def health():
 async def get_exchange_rate():
     url = "https://www.cbr-xml-daily.ru/daily_json.js"
     try:
-        async with httpx.AsyncClient() as client:
+        async with httpx.AsyncClient(timeout=15.0, trust_env=False) as client:
             response = await client.get(url, timeout=10.0)
             response.raise_for_status()
             data = response.json()

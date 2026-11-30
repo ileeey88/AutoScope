@@ -12,7 +12,42 @@ document.addEventListener('DOMContentLoaded', async () => {
     const car = await res.json();
 
     document.getElementById('car-title').textContent = `${car.brand} ${car.model} ${car.year}`;
-    document.getElementById('car-image').src = `/static/${car.image_url}`;
+    const mainImage = `/static/${car.image_url}`;
+    const images = [mainImage];
+
+    // Пытаемся угадать пути к дополнительным картинкам
+    // Если основная: img/car-01.jpg, то дополнительные: img/car-01-2.jpg и img/car-01-3.jpg
+    const pathParts = car.image_url.split('.');
+    const baseName = pathParts[0]; // "img/car-01"
+    const extension = pathParts[1]; // "jpg"
+    
+    // Добавляем до 2-х дополнительных картинок (можно больше, но нам хватит)
+    images.push(`/static/${baseName}-2.${extension}`);
+    images.push(`/static/${baseName}-3.${extension}`);
+
+    // 2. Генерируем слайды
+    const wrapper = document.getElementById('swiper-wrapper');
+    wrapper.innerHTML = images.map(imgSrc => `
+      <div class="swiper-slide">
+        <img src="${imgSrc}" alt="${car.brand} ${car.model}" onerror="this.parentElement.remove();">
+      </div>
+    `).join('');
+
+    // Хитрость: onerror="this.parentElement.remove()" удалит слайд, если картинки не существует.
+    // Таким образом, если доп. фото нет, останется только один слайд с главным фото.
+
+    // 3. Инициализируем Swiper
+    new Swiper(".mySwiper", {
+      loop: true, // Зациклить прокрутку
+      pagination: {
+        el: ".swiper-pagination",
+        clickable: true,
+      },
+      navigation: {
+        nextEl: ".swiper-button-next",
+        prevEl: ".swiper-button-prev",
+      },
+    });
     document.getElementById('car-price').textContent = `${car.price.toLocaleString('ru-RU')} ₽`;
     
     document.getElementById('car-specs').innerHTML = `
