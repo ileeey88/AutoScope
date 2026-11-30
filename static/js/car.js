@@ -11,43 +11,62 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (!res.ok) throw new Error('Не найдено');
     const car = await res.json();
 
-    document.getElementById('car-title').textContent = `${car.brand} ${car.model} ${car.year}`;
-    const mainImage = `/static/${car.image_url}`;
-    const images = [mainImage];
-
-    // Пытаемся угадать пути к дополнительным картинкам
-    // Если основная: img/car-01.jpg, то дополнительные: img/car-01-2.jpg и img/car-01-3.jpg
-    const pathParts = car.image_url.split('.');
-    const baseName = pathParts[0]; // "img/car-01"
-    const extension = pathParts[1]; // "jpg"
-    
-    // Добавляем до 2-х дополнительных картинок (можно больше, но нам хватит)
-    images.push(`/static/${baseName}-2.${extension}`);
-    images.push(`/static/${baseName}-3.${extension}`);
-
-    // 2. Генерируем слайды
+    // 2. Генерируем слайды для карусели
     const wrapper = document.getElementById('swiper-wrapper');
-    wrapper.innerHTML = images.map(imgSrc => `
-      <div class="swiper-slide">
-        <img src="${imgSrc}" alt="${car.brand} ${car.model}" onerror="this.parentElement.remove();">
-      </div>
-    `).join('');
+    if (wrapper) {
+      // Берем главную картинку
+      const mainImg = car.image_url ? `/static/${car.image_url}` : '/static/img/logo.svg';
+      
+      // Формируем пути к доп. картинкам
+      const pathParts = car.image_url.split('.');
+      const baseName = pathParts[0];
+      const extension = pathParts[1];
+      
+      const images = [
+        mainImg,
+        `/static/${baseName}-2.${extension}`,
+        `/static/${baseName}-3.${extension}`
+      ];
 
-    // Хитрость: onerror="this.parentElement.remove()" удалит слайд, если картинки не существует.
-    // Таким образом, если доп. фото нет, останется только один слайд с главным фото.
+      wrapper.innerHTML = images.map(imgSrc => `
+        <div class="swiper-slide">
+          <img src="${imgSrc}" alt="${car.brand} ${car.model}" 
+               onerror="this.parentElement.style.display='none';">
+        </div>
+      `).join('');
 
-    // 3. Инициализируем Swiper
-    new Swiper(".mySwiper", {
-      loop: true, // Зациклить прокрутку
-      pagination: {
-        el: ".swiper-pagination",
-        clickable: true,
-      },
-      navigation: {
-        nextEl: ".swiper-button-next",
-        prevEl: ".swiper-button-prev",
-      },
-    });
+      // Инициализируем Swiper (добавляем проверку на количество слайдов)
+      new Swiper(".mySwiper", {
+        loop: false, // Отключаем loop, чтобы не было предупреждений, если фото мало
+        pagination: {
+          el: ".swiper-pagination",
+          clickable: true,
+        },
+        navigation: {
+          nextEl: ".swiper-button-next",
+          prevEl: ".swiper-button-prev",
+        },
+      });
+    }
+
+    // 4. Заполняем характеристики (ВАЖНО: это должно быть ПОСЛЕ карусели)
+    document.getElementById('car-specs').innerHTML = `
+      <li><span>Марка</span> <strong>${car.brand}</strong></li>
+      <li><span>Модель</span> <strong>${car.model}</strong></li>
+      <li><span>Год выпуска</span> <strong>${car.year}</strong></li>
+      <li><span>Тип кузова</span> <strong>${car.body}</strong></li>
+      <li><span>Двигатель</span> <strong>${car.engine}</strong></li>
+      <li><span>Мощность</span> <strong>${car.power} л.с.</strong></li>
+      <li><span>Коробка передач</span> <strong>${car.transmission}</strong></li>
+      <li><span>Привод</span> <strong>${car.drive}</strong></li>
+      <li><span>Пробег</span> <strong>${car.mileage.toLocaleString('ru-RU')} км</strong></li>
+    `;
+
+    // 5. Показываем контент
+    document.getElementById('car-content').style.display = 'grid';
+    document.getElementById('btn-contact').href = `contact-seller.html?car_id=${car.id}`;
+    
+    // ... дальше идет логика кнопки "Добавить в сравнение" ...
     document.getElementById('car-price').textContent = `${car.price.toLocaleString('ru-RU')} ₽`;
     
     document.getElementById('car-specs').innerHTML = `
