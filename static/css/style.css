@@ -155,21 +155,53 @@ h3 { font-size: 1.05rem; margin: 0 0 0.5rem; }
 }
 
 @media (max-width: 768px) {
+  /* Делаем шапку сеткой из 2 колонок */
   .site-header__inner {
     display: grid;
-    grid-template-columns: 1fr auto;
+    grid-template-columns: 1fr auto; /* Логотип слева, кнопки справа */
+    align-items: center;
+    padding: 10px 15px;
     gap: 10px;
   }
-  .logo { grid-column: 1; margin: 0; }
-  .header-right { grid-column: 2; margin: 0; }
+
+  /* Логотип занимает первую колонку */
+  .logo {
+    grid-column: 1 / 2;
+    margin: 0;
+  }
+
+  /* Блок с профилем и счетчиком занимает вторую колонку */
+  .header-right {
+    grid-column: 2 / 3;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    width: auto;
+  }
+
+  /* Навигация (меню) падает на вторую строку и растягивается на обе колонки */
   .main-nav {
     grid-column: 1 / -1;
     width: 100%;
     margin-top: 5px;
+    border-top: 1px solid var(--color-border); /* Добавим линию для красоты */
+    padding-top: 10px;
   }
+
+  /* Выстраиваем пункты меню в линию */
   .main-nav ul {
-    justify-content: flex-start;
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-start; /* Прижимаем влево */
     gap: 15px;
+    padding: 0;
+    margin: 0;
+    flex-wrap: wrap;
+  }
+  
+  .main-nav a {
+    padding: 5px 0;
   }
 }
 
