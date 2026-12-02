@@ -16,67 +16,41 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('car-price').textContent = `${car.price.toLocaleString('ru-RU')} ₽`;
     document.getElementById('car-description-text').textContent = car.description;
     
-    // 2. Генерируем слайды для карусели (динамически)
+        // 2. Генерируем слайды для карусели
     const wrapper = document.getElementById('swiper-wrapper');
     if (wrapper) {
-      const MAX_PHOTOS = 10; // Максимальное количество фото для проверки
+      const MAX_PHOTOS = 10;
       
-      // Формируем базовое имя (например, img/car-01)
       const pathParts = car.image_url.split('.');
-      const baseName = pathParts[0]; 
-      const extension = pathParts[1]; 
+      const baseName = pathParts[0];
+      const extension = pathParts[1];
       
-      // Массив для хранения найденных картинок
-      let validImages = [];
-      
-      // Функция для проверки существования картинки
-      const checkImage = (url) => {
-        return new Promise((resolve) => {
-          const img = new Image();
-          img.onload = () => resolve(url); // Картинка есть
-          img.onerror = () => resolve(null); // Картинки нет
-          img.src = url;
-        });
-      };
-
-      // Создаем массив промисов для проверки
-      // 1. Проверяем главную картинку (без суффикса)
-      const checkPromises = [checkImage(`/static/${car.image_url}`)];
-      
-      // 2. Проверяем дополнительные (-2, -3, -4... до MAX_PHOTOS)
+      // Создаем массив путей
+      const images = [`/static/${car.image_url}`];
       for (let i = 2; i <= MAX_PHOTOS; i++) {
-        checkPromises.push(checkImage(`/static/${baseName}-${i}.${extension}`));
+        images.push(`/static/${baseName}-${i}.${extension}`);
       }
 
-      // Ждем завершения всех проверок
-      Promise.all(checkPromises).then(results => {
-        // Оставляем только те картинки, которые реально существуют
-        validImages = results.filter(url => url !== null);
+      // Генерируем слайды. Если картинка не загрузится (404), 
+      // мы просто скроем её родительский слайд через onerror.
+      wrapper.innerHTML = images.map(imgSrc => `
+        <div class="swiper-slide">
+          <img src="${imgSrc}" alt="${car.brand} ${car.model}" 
+               onerror="this.parentElement.style.display='none';">
+        </div>
+      `).join('');
 
-        // Если вообще ничего не нашлось (битая ссылка в БД), ставим заглушку
-        if (validImages.length === 0) {
-          validImages = ['/static/img/logo.svg'];
-        }
-
-        // Рисуем слайды
-        wrapper.innerHTML = validImages.map(imgSrc => `
-          <div class="swiper-slide">
-            <img src="${imgSrc}" alt="${car.brand} ${car.model}">
-          </div>
-        `).join('');
-
-        // Инициализируем Swiper
-        new Swiper(".mySwiper", {
-          loop: validImages.length > 2, // Зацикливаем только если фото больше 2
-          pagination: { 
-            el: ".swiper-pagination", 
-            clickable: true 
-          },
-          navigation: { 
-            nextEl: ".swiper-button-next", 
-            prevEl: ".swiper-button-prev" 
-          },
-        });
+      // Инициализируем Swiper
+      new Swiper(".mySwiper", {
+        loop: false, // Отключаем зацикливание, чтобы не было глюков с пустыми слайдами
+        pagination: { 
+          el: ".swiper-pagination", 
+          clickable: true 
+        },
+        navigation: { 
+          nextEl: ".swiper-button-next", 
+          prevEl: ".swiper-button-prev" 
+        },
       });
     }
 
