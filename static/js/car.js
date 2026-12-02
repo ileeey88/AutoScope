@@ -16,25 +16,20 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('car-price').textContent = `${car.price.toLocaleString('ru-RU')} ₽`;
     document.getElementById('car-description-text').textContent = car.description;
     
-    // 2. Генерируем слайды для карусели
+    // 2. Генерируем слайды для карусели (динамически)
     const wrapper = document.getElementById('swiper-wrapper');
     if (wrapper) {
-          // 2. Генерируем слайды для карусели
-    const wrapper = document.getElementById('swiper-wrapper');
-    if (wrapper) {
-      const mainImg = car.image_url ? `/static/${car.image_url}` : '/static/img/logo.svg';
+      const MAX_PHOTOS = 10; // Максимальное количество фото для проверки
       
+      // Формируем базовое имя (например, img/car-01)
       const pathParts = car.image_url.split('.');
-      const baseName = pathParts[0];
-      const extension = pathParts[1];
+      const baseName = pathParts[0]; 
+      const extension = pathParts[1]; 
       
-      const possibleImages = [
-        mainImg,
-        `/static/${baseName}-2.${extension}`,
-        `/static/${baseName}-3.${extension}`
-      ];
-
-      // Функция проверки существования картинки
+      // Массив для хранения найденных картинок
+      let validImages = [];
+      
+      // Функция для проверки существования картинки
       const checkImage = (url) => {
         return new Promise((resolve) => {
           const img = new Image();
@@ -44,28 +39,45 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
       };
 
-      // Проверяем все картинки параллельно
-      Promise.all(possibleImages.map(checkImage)).then(validImages => {
-        // Оставляем только те, которые реально существуют
-        const filteredImages = validImages.filter(url => url !== null);
-        
-        // Если вдруг вообще ничего не загрузилось, ставим заглушку
-        const finalImages = filteredImages.length > 0 ? filteredImages : ['/static/img/logo.svg'];
+      // Создаем массив промисов для проверки
+      // 1. Проверяем главную картинку (без суффикса)
+      const checkPromises = [checkImage(`/static/${car.image_url}`)];
+      
+      // 2. Проверяем дополнительные (-2, -3, -4... до MAX_PHOTOS)
+      for (let i = 2; i <= MAX_PHOTOS; i++) {
+        checkPromises.push(checkImage(`/static/${baseName}-${i}.${extension}`));
+      }
 
-        wrapper.innerHTML = finalImages.map(imgSrc => `
+      // Ждем завершения всех проверок
+      Promise.all(checkPromises).then(results => {
+        // Оставляем только те картинки, которые реально существуют
+        validImages = results.filter(url => url !== null);
+
+        // Если вообще ничего не нашлось (битая ссылка в БД), ставим заглушку
+        if (validImages.length === 0) {
+          validImages = ['/static/img/logo.svg'];
+        }
+
+        // Рисуем слайды
+        wrapper.innerHTML = validImages.map(imgSrc => `
           <div class="swiper-slide">
             <img src="${imgSrc}" alt="${car.brand} ${car.model}">
           </div>
         `).join('');
 
-        // Инициализируем Swiper (loop включаем только если картинок больше 1)
+        // Инициализируем Swiper
         new Swiper(".mySwiper", {
-          loop: finalImages.length > 1, 
-          pagination: { el: ".swiper-pagination", clickable: true },
-          navigation: { nextEl: ".swiper-button-next", prevEl: ".swiper-button-prev" },
+          loop: validImages.length > 2, // Зацикливаем только если фото больше 2
+          pagination: { 
+            el: ".swiper-pagination", 
+            clickable: true 
+          },
+          navigation: { 
+            nextEl: ".swiper-button-next", 
+            prevEl: ".swiper-button-prev" 
+          },
         });
       });
-    }
     }
 
     // 3. Заполняем характеристики
