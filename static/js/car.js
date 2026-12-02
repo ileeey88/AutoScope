@@ -54,13 +54,13 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
 
       // Асинхронная функция проверки существования файла
-      const checkImageExists = async (url) => {
-        try {
-          const response = await fetch(url, { method: 'HEAD' }); // HEAD запрос качает только заголовки, это быстро
-          return response.ok ? url : null;
-        } catch {
-          return null;
-        }
+      const checkImageExists = (url) => {
+        return new Promise((resolve) => {
+          const img = new Image();
+          img.onload = () => resolve(url);   // Файл есть
+          img.onerror = () => resolve(null); // Файла нет (браузер не пишет 404 в консоль при таком подходе)
+          img.src = url;
+        });
       };
 
       // Проверяем все картинки параллельно
