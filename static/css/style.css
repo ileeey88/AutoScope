@@ -193,9 +193,6 @@ h3 { font-size: 1.05rem; margin: 0 0 0.5rem; }
     border-top: 1px solid var(--color-border);
     padding-top: 10px;
   }
-#nav-login{
-  margin-right: 1rem;
-}
   .main-nav ul {
     justify-content: flex-start;
     gap: 15px;
