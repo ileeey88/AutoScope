@@ -147,6 +147,10 @@ h3 { font-size: 1.05rem; margin: 0 0 0.5rem; }
   font-weight: 600;
   font-size: 0.9rem;
 }
+.compare-text{
+  margin: 0;
+  padding: 0;
+}
 
 .compare-counter__badge {
   background: white;
