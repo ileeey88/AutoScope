@@ -201,6 +201,9 @@ h3 { font-size: 1.05rem; margin: 0 0 0.5rem; }
     justify-content: flex-start;
     gap: 15px;
   }
+  .compare-text{
+    visibility: hidden;
+  }
 }
 
 /* =========================================
