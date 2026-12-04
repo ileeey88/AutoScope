@@ -146,7 +146,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
       }
     } catch (e) {}
-
+    await updateHeaderCounter(); 
     btnFav.addEventListener('click', async () => {
       const method = isFavorite ? 'DELETE' : 'POST';
       const url = isFavorite ? `/api/favorites/${car.id}` : '/api/favorites';
