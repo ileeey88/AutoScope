@@ -177,6 +177,7 @@ h3 { font-size: 1.05rem; margin: 0 0 0.5rem; }
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
+  margin-left: auto;
   background: var(--color-accent);
   color: white;
   padding: 0.4rem 0.8rem;
