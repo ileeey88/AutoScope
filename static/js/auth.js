@@ -8,19 +8,55 @@ document.addEventListener('DOMContentLoaded', () => {
   const formLogin = document.getElementById('form-login');
   const formRegister = document.getElementById('form-register');
 
-  // 1. Проверка авторизации (как и раньше)
-  fetch('/api/me').then(res => {
-    if (res.ok) {
-      navLogin.textContent = 'Профиль';
-      navLogin.href = 'profile.html';
-    }
-  }).catch(() => {});
+  // Вспомогательная функция для вывода ошибок
+  function showError(id, text) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = text;
+  }
 
-  // 2. Открытие и закрытие модалки
-  if (navLogin) {
+  // 1. Проверка авторизации (Меняем "Вход" на "Профиль")
+  fetch('/api/me')
+    .then(res => {
+      if (res.ok) {
+        if (navLogin) {
+          navLogin.textContent = 'Профиль';
+          navLogin.href = 'profile.html';
+        }
+      } else {
+        // Если пользователь не авторизован и находится на странице профиля — выкидываем на главную
+        if (window.location.pathname.includes('profile.html')) {
+          window.location.href = 'index.html';
+        }
+      }
+    })
+    .catch(() => {});
+
+  // 2. Загрузка счетчика избранного (СРАЗУ ПРИ ЗАГРУЗКЕ СТРАНИЦЫ)
+  fetch('/api/favorites')
+    .then(res => {
+      if (res.ok) return res.json();
+      return [];
+    })
+    .then(favorites => {
+      const compareLink = document.getElementById('compare-link');
+      const compareCount = document.getElementById('compare-count');
+      
+      if (compareLink && compareCount) {
+        if (favorites.length > 0) {
+          compareLink.style.visibility = 'visible';
+          compareCount.textContent = favorites.length;
+        } else {
+          compareLink.style.visibility = 'hidden';
+        }
+      }
+    })
+    .catch(() => {});
+
+  // 3. Логика модального окна
+  if (navLogin && modal) {
     navLogin.addEventListener('click', (e) => {
-      // Если пользователь не авторизован, открываем модалку вместо перехода на страницу
-      if (navLogin.textContent === 'Вход') {
+      // Если кнопка называется "Вход", открываем модалку. Если "Профиль" - даем перейти.
+      if (navLogin.textContent.trim() === 'Вход') {
         e.preventDefault();
         modal.classList.remove('hidden');
       }
@@ -31,14 +67,13 @@ document.addEventListener('DOMContentLoaded', () => {
     closeBtn.addEventListener('click', () => modal.classList.add('hidden'));
   }
   
-  // Закрытие по клику на затемненный фон
   if (modal) {
     modal.addEventListener('click', (e) => {
       if (e.target === modal) modal.classList.add('hidden');
     });
   }
 
-  // 3. Переключение вкладок Вход/Регистрация
+  // 4. Переключение вкладок Вход/Регистрация
   if (tabLogin && tabRegister) {
     tabLogin.addEventListener('click', () => {
       tabLogin.classList.add('active');
@@ -55,13 +90,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Вспомогательная функция для вывода ошибок
-  function showError(id, text) {
-    const el = document.getElementById(id);
-    if (el) el.textContent = text;
-  }
-
-  // 4. Обработка ВХОДА
+  // 5. Обработка ВХОДА
   if (formLogin) {
     formLogin.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -70,22 +99,26 @@ document.addEventListener('DOMContentLoaded', () => {
       const email = document.getElementById('modal-login-email').value;
       const password = document.getElementById('modal-login-password').value;
       
-      const res = await fetch('/api/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password })
-      });
-      
-      if (res.ok) {
-        window.location.reload(); // Перезагружаем страницу, чтобы шапка обновилась
-      } else {
-        const err = await res.json();
-        showError('login-error', typeof err.detail === 'string' ? err.detail : 'Ошибка входа');
+      try {
+        const res = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        
+        if (res.ok) {
+          window.location.reload();
+        } else {
+          const err = await res.json();
+          showError('login-error', typeof err.detail === 'string' ? err.detail : 'Неверный email или пароль');
+        }
+      } catch (e) {
+        showError('login-error', 'Ошибка соединения с сервером');
       }
     });
   }
 
-  // 5. Обработка РЕГИСТРАЦИИ
+  // 6. Обработка РЕГИСТРАЦИИ
   if (formRegister) {
     formRegister.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -95,17 +128,21 @@ document.addEventListener('DOMContentLoaded', () => {
       const email = document.getElementById('modal-reg-email').value;
       const password = document.getElementById('modal-reg-password').value;
       
-      const res = await fetch('/api/register', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, email, password })
-      });
-      
-      if (res.ok) {
-        window.location.reload();
-      } else {
-        const err = await res.json();
-        showError('register-error', typeof err.detail === 'string' ? err.detail : 'Ошибка регистрации');
+      try {
+        const res = await fetch('/api/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, password })
+        });
+        
+        if (res.ok) {
+          window.location.reload();
+        } else {
+          const err = await res.json();
+          showError('register-error', typeof err.detail === 'string' ? err.detail : 'Ошибка регистрации');
+        }
+      } catch (e) {
+        showError('register-error', 'Ошибка соединения с сервером');
       }
     });
   }
