@@ -31,7 +31,7 @@
 
     // Устанавливаем правильную иконку
     const currentTheme = document.documentElement.getAttribute('data-theme');
-    btn.textContent = currentTheme === 'dark' ? '☀️' : '🌙';
+    btn.textContent = currentTheme === 'dark' ? '☀' : '⏾';
 
     // Обработчик клика (предварительно удаляем старый, чтобы не было дублей)
     const newBtn = btn.cloneNode(true);
@@ -43,11 +43,11 @@
       if (theme === 'dark') {
         document.documentElement.setAttribute('data-theme', 'light');
         localStorage.setItem('theme', 'light');
-        newBtn.textContent = '🌙';
+        newBtn.textContent = '⏾';
       } else {
         document.documentElement.setAttribute('data-theme', 'dark');
         localStorage.setItem('theme', 'dark');
-        newBtn.textContent = '☀️';
+        newBtn.textContent = '☀';
       }
     });
   });

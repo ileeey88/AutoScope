@@ -52,6 +52,9 @@
   color: #e0e0e0;
   border-color: #444;
 }
+[data-theme="dark"] .logo img {
+  filter: brightness(0) invert(1); 
+}
 html {
   font-size: 16px;
 }
@@ -126,12 +129,12 @@ h3 { font-size: 1.05rem; margin: 0 0 0.5rem; }
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
   gap: 10px;
 }
 
 .logo {
   display: flex;
+  color: var(--color-text);
   align-items: center;
   gap: 0.5rem;
   font-weight: 700;
@@ -164,6 +167,7 @@ h3 { font-size: 1.05rem; margin: 0 0 0.5rem; }
 }
 
 .header-right {
+  margin-left: auto;
   display: flex;
   align-items: center;
   gap: 1rem;
@@ -225,7 +229,7 @@ h3 { font-size: 1.05rem; margin: 0 0 0.5rem; }
   .main-nav {
     grid-column: 1 / -1;
     grid-row: 2 / 3;
-    width: 100%;
+    width: auto;
     margin-top: 5px;
     border-top: 1px solid var(--color-border);
     padding-top: 10px;
@@ -686,8 +690,9 @@ h3 { font-size: 1.05rem; margin: 0 0 0.5rem; }
 
 .modal-form .field { margin-bottom: 1rem; }
 
-.theme-btn {
+.theme-btn { 
   background: none;
+  color: var(--color-text);
   border: none;
   font-size: 1.3rem;
   cursor: pointer;
@@ -704,9 +709,6 @@ h3 { font-size: 1.05rem; margin: 0 0 0.5rem; }
 }
 
 /* Если кнопка встала вплотную к тексту "AutoScope", добавим ей отступ */
-.logo {
-  margin-right: auto; /* Это прижмет все остальные элементы вправо */
-}
 /* =========================================
    ПОДВАЛ (FOOTER)
    ========================================= */
