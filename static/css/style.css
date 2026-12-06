@@ -149,7 +149,6 @@ h3 { font-size: 1.05rem; margin: 0 0 0.5rem; }
   margin: 0;
   padding: 0;
   display: flex;
-  flex-wrap: wrap;
   gap: 1rem;
 }
 
@@ -204,44 +203,64 @@ h3 { font-size: 1.05rem; margin: 0 0 0.5rem; }
 @media (max-width: 768px) {
   .site-header__inner {
     display: grid;
-    grid-template-columns: 1fr auto; 
+    grid-template-columns: 1fr auto; /* Логотип слева, профиль справа */
+    grid-template-rows: auto auto; /* Две строки */
     align-items: center;
     padding: 10px 15px;
     gap: 10px;
   }
 
+  /* 1. Логотип на первую строку */
   .logo {
     grid-column: 1 / 2;
     grid-row: 1 / 2;
-    margin: 0;
-    gap: 8px;
   }
-  
-  .logo img { width: 30px; height: 30px; }
 
+  /* 2. Правый блок (Тема + Профиль) на первую строку */
   .header-right {
     grid-column: 2 / 3;
     grid-row: 1 / 2;
+    margin-left: 0; /* Убираем прижатие */
+    display: flex;
     justify-content: flex-end;
-    margin: 0;
-    width: min-content;
+    gap: 15px;
   }
 
+  /* 3. Навигация на вторую строку */
   .main-nav {
     grid-column: 1 / -1;
     grid-row: 2 / 3;
-    flex: 1;
-    flex-grow: 1;
-    margin-top: 5px;
+    width: 100%;
     border-top: 1px solid var(--color-border);
     padding-top: 10px;
+    margin-top: 5px;
   }
+
   .main-nav ul {
     justify-content: flex-start;
     gap: 15px;
   }
-  .compare-text{
-    display: none;
+
+  /* 4. МАГИЯ: Счетчик сравнения вытаскиваем из правого блока */
+  /* display: contents заставляет браузер игнорировать сам контейнер .header-right */
+  /* и относиться к его дочерним элементам так, будто они лежат прямо в .site-header__inner */
+  .header-right {
+    display: contents; 
+  }
+
+  /* 5. Теперь расставляем элементы заново */
+  .logo { order: 1; }
+  #theme-toggle { order: 2; } /* Тема рядом с логотипом */
+  #nav-login { order: 3; }    /* Профиль справа */
+  
+  /* Меню и Сравнение уходят на вторую строку */
+  .main-nav { order: 4; }
+  
+  /* Счетчик сравнения ставим после меню */
+  .compare-counter { 
+    order: 5; 
+    margin-left: auto; /* Прижимаем к правому краю второй строки */
+    margin-top: 10px;
   }
 }
 
