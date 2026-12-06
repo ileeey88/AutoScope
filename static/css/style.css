@@ -204,62 +204,44 @@ h3 { font-size: 1.05rem; margin: 0 0 0.5rem; }
 @media (max-width: 768px) {
   .site-header__inner {
     display: grid;
-    /* 3 колонки: Логотип (1fr), Тема (auto), Профиль (auto) */
-    grid-template-columns: 1fr auto auto; 
-    grid-template-rows: auto auto;
+    grid-template-columns: 1fr auto; 
     align-items: center;
     padding: 10px 15px;
     gap: 10px;
   }
 
-  /* 1. Логотип в первую ячейку */
   .logo {
     grid-column: 1 / 2;
     grid-row: 1 / 2;
+    margin: 0;
+    gap: 8px;
+  }
+  
+  .logo img { width: 30px; height: 30px; }
+
+  .header-right {
+    grid-column: 2 / 3;
+    grid-row: 1 / 2;
+    justify-content: flex-end;
+    margin: 0;
+    width: 100px;
   }
 
-  /* 2. Меню на вторую строку, начиная с 1-й колонки */
   .main-nav {
-    grid-column: 1 / 2; 
+    grid-column: 1 / -1;
     grid-row: 2 / 3;
+    flex: 1;
+    flex-grow: 1;
     margin-top: 5px;
+    border-top: 1px solid var(--color-border);
+    padding-top: 10px;
   }
-
   .main-nav ul {
     justify-content: flex-start;
     gap: 15px;
   }
-
-  /* 3. Правый блок (Сравнение + Тема + Профиль) */
-  .header-right {
-    display: contents; /* Вытаскиваем детей из контейнера */
-  }
-
-  /* Расставляем детей правого блока по своим местам */
-  
-  /* Тема на 1-ю строку, 2-ю колонку */
-  #theme-toggle {
-    grid-column: 2 / 3;
-    grid-row: 1 / 2;
-    justify-self: center;
-    margin: 0;
-  }
-
-  /* Профиль на 1-ю строку, 3-ю колонку */
-  #nav-login {
-    grid-column: 3 / 4;
-    grid-row: 1 / 2;
-    justify-self: end;
-    margin: 0;
-  }
-
-  /* Сравнение на 2-ю строку, 3-ю колонку (под профилем) */
-  #compare-link {
-    grid-column: 3 / 4;
-    grid-row: 2 / 3;
-    justify-self: end;
-    margin-top: 5px;
-    margin-left: auto;
+  .compare-text{
+    display: none;
   }
 }
 
