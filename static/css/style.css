@@ -241,6 +241,7 @@ h3 { font-size: 1.05rem; margin: 0 0 0.5rem; }
   .main-nav ul {
     justify-content: flex-start;
     gap: 15px;
+    padding: 0;
   }
 }
 
