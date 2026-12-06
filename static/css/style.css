@@ -230,7 +230,7 @@ h3 { font-size: 1.05rem; margin: 0 0 0.5rem; }
   .main-nav {
     grid-column: 1 / -1;
     grid-row: 2 / 3;
-    width: auto;
+    width: 100%;
     display: flex;
     flex: 1;
     margin-top: 5px;
