@@ -689,13 +689,23 @@ h3 { font-size: 1.05rem; margin: 0 0 0.5rem; }
 .theme-btn {
   background: none;
   border: none;
-  font-size: 1.2rem;
+  font-size: 1.3rem;
   cursor: pointer;
-  padding: 5px;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
   transition: transform 0.2s;
 }
+
 .theme-btn:hover {
   transform: scale(1.1);
+}
+
+/* Если кнопка встала вплотную к тексту "AutoScope", добавим ей отступ */
+.logo {
+  margin-right: auto; /* Это прижмет все остальные элементы вправо */
 }
 /* =========================================
    ПОДВАЛ (FOOTER)
