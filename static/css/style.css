@@ -18,7 +18,40 @@
   --radius: 10px;
   --shadow: 0 2px 8px rgba(20, 40, 60, 0.08);
 }
+[data-theme="dark"] {
+  --color-bg: #121212;        /* Темный фон страницы */
+  --color-surface: #1e1e1e;   /* Фон карточек и шапки */
+  --color-text: #e0e0e0;      /* Светлый текст */
+  --color-muted: #a0a0a0;     /* Серый текст */
+  --color-border: #333333;    /* Темные рамки */
+  --shadow: 0 4px 12px rgba(0, 0, 0, 0.4); /* Тени для темной темы */
+}
 
+/* Небольшие фиксы для темной темы */
+[data-theme="dark"] .main-nav a:hover,
+[data-theme="dark"] .main-nav a[aria-current="page"] {
+  background: #331c22; /* Темно-красный фон для активной ссылки */
+}
+
+[data-theme="dark"] .btn--ghost {
+  background: transparent;
+}
+
+[data-theme="dark"] .site-footer {
+  background: #0a0a0a; /* Делаем футер еще темнее */
+}
+
+[data-theme="dark"] .modal-content {
+  background: #1e1e1e;
+}
+
+[data-theme="dark"] .field input,
+[data-theme="dark"] .field select,
+[data-theme="dark"] .field textarea {
+  background: #2a2a2a;
+  color: #e0e0e0;
+  border-color: #444;
+}
 html {
   font-size: 16px;
 }
@@ -653,6 +686,17 @@ h3 { font-size: 1.05rem; margin: 0 0 0.5rem; }
 
 .modal-form .field { margin-bottom: 1rem; }
 
+.theme-btn {
+  background: none;
+  border: none;
+  font-size: 1.2rem;
+  cursor: pointer;
+  padding: 5px;
+  transition: transform 0.2s;
+}
+.theme-btn:hover {
+  transform: scale(1.1);
+}
 /* =========================================
    ПОДВАЛ (FOOTER)
    ========================================= */
