@@ -43,7 +43,7 @@ def init_db() -> None:
                 mileage      INTEGER NOT NULL,
                 price        INTEGER NOT NULL,
                 description  TEXT NOT NULL,
-                image_url    TEXT NOT NULL,
+                image_url    TEXT NOT NULL
             );
 
             CREATE TABLE IF NOT EXISTS favorites (
