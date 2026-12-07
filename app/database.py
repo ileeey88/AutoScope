@@ -44,7 +44,6 @@ def init_db() -> None:
                 price        INTEGER NOT NULL,
                 description  TEXT NOT NULL,
                 image_url    TEXT NOT NULL,
-                seller_email TEXT NOT NULL
             );
 
             CREATE TABLE IF NOT EXISTS favorites (

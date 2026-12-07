@@ -3,8 +3,6 @@ import sqlite3
 from .database import get_connection, row_to_dict
 
 
-# ---------- Пользователи ----------
-
 def get_user_by_email(email: str) -> dict | None:
     conn = get_connection()
     try:
@@ -43,8 +41,6 @@ def create_user(email: str, password_hash: str, name: str) -> dict:
     return get_user_by_id(user_id)  
 
 
-# ---------- Автомобили ----------
-
 def list_cars() -> list[dict]:
     conn = get_connection()
     try:
@@ -76,21 +72,6 @@ def get_car(car_id: int) -> dict | None:
     finally:
         conn.close()
 
-
-def get_car_with_seller(car_id: int) -> dict | None:
-    """Внутренняя функция: для отправки письма нужен seller_email, но публично его не отдаём."""
-    conn = get_connection()
-    try:
-        cur = conn.execute(
-            "SELECT id, brand, model, year, seller_email FROM cars WHERE id = ?",
-            (car_id,),
-        )
-        return row_to_dict(cur.fetchone())
-    finally:
-        conn.close()
-
-
-# ---------- Избранное ----------
 
 def list_favorites(user_id: int) -> list[dict]:
     conn = get_connection()
@@ -135,8 +116,6 @@ def remove_favorite(user_id: int, car_id: int) -> None:
     finally:
         conn.close()
 
-
-# ---------- Заявки продавцу ----------
 
 def create_inquiry(
     car_id: int, name: str, email: str, phone: str | None, message: str

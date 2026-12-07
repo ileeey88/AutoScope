@@ -5,7 +5,7 @@ from typing import Optional
 
 class RegisterIn(BaseModel):
     email: EmailStr
-    password: str = Field(min_length=6, max_length=72)  # bcrypt лимит 72 байта
+    password: str = Field(min_length=6, max_length=72)  
     name: str = Field(min_length=2, max_length=100)
 
 

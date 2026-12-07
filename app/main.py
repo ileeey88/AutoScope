@@ -16,35 +16,29 @@ from .schemas import (
     RegisterIn, LoginIn, FavoriteIn, InquiryIn,
     UserOut, CarOut,
 )
-from .email import send_inquiry_email
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # При старте создаём таблицы (если их нет)
     init_db()
     yield
 
 app = FastAPI(title="AutoScope API", lifespan=lifespan)
 
-# Сессия через подписанную cookie
 app.add_middleware(
     SessionMiddleware,
     secret_key=SECRET_KEY,
     session_cookie=SESSION_COOKIE_NAME,
-    max_age=14 * 24 * 3600,  # 14 дней
+    max_age=14 * 24 * 3600, 
     same_site="lax",
-    https_only=False,  # На хостинге с HTTPS можно поставить True
+    https_only=False,  
 )
 
-# --- Раздача статики ---
-# Жестко указываем путь /app, так как в Dockerfile у нас WORKDIR /app
 BASE_DIR = "/app"
 STATIC_DIR = os.path.join(BASE_DIR, "static")
 
-# Монтируем статику (CSS, JS, картинки)
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
-# Хелперы для сессии
 def current_user_id(request: Request) -> int | None:
     return request.session.get("user_id")
 
@@ -54,18 +48,15 @@ def require_user(request: Request) -> int:
         raise HTTPException(status_code=401, detail="Требуется вход в систему")
     return user_id
 
-# --- API ---
 
 @app.get("/api/health")
 def health():
     return {"status": "ok"}
 
-# 1. Курс валют (прокси к ЦБ)
 @app.get("/api/exchange-rate")
 async def get_exchange_rate():
     url = "https://www.cbr-xml-daily.ru/daily_json.js"
     try:
-        # trust_env=False отключает использование системных прокси (лечит 502 на некоторых хостингах)
         async with httpx.AsyncClient(timeout=15.0, trust_env=False) as client:
             response = await client.get(url)
             response.raise_for_status()
@@ -75,7 +66,6 @@ async def get_exchange_rate():
     except Exception as e:
         raise HTTPException(status_code=502, detail=f"Ошибка получения курса: {str(e)}")
 
-# 2. Автомобили
 @app.get("/api/cars")
 def api_list_cars():
     return crud.list_cars()
@@ -87,7 +77,6 @@ def api_get_car(car_id: int):
         raise HTTPException(status_code=404, detail="Автомобиль не найден")
     return car
 
-# 3. Аутентификация
 @app.post("/api/register", response_model=UserOut, status_code=201)
 def api_register(payload: RegisterIn, request: Request):
     if crud.get_user_by_email(payload.email):
@@ -126,7 +115,6 @@ def api_me(request: Request):
         raise HTTPException(status_code=401, detail="Требуется вход в систему")
     return user
 
-# 4. Избранное (сравнение)
 @app.get("/api/favorites")
 def api_list_favorites(request: Request):
     user_id = require_user(request)
@@ -147,10 +135,9 @@ def api_remove_favorite(car_id: int, request: Request):
     crud.remove_favorite(user_id, car_id)
     return {"ok": True}
 
-# 5. Заявка продавцу
 @app.post("/api/inquiries", status_code=201)
 def api_create_inquiry(payload: InquiryIn):
-    car = crud.get_car_with_seller(payload.car_id)
+    car = crud.get_car(payload.car_id)
     if car is None:
         raise HTTPException(status_code=404, detail="Автомобиль не найден")
 
@@ -163,14 +150,6 @@ def api_create_inquiry(payload: InquiryIn):
     )
 
     car_title = f"{car['brand']} {car['model']} {car['year']}"
-    send_inquiry_email(
-        to_email=car["seller_email"],
-        car_title=car_title,
-        sender_name=payload.name,
-        sender_email=payload.email,
-        sender_phone=payload.phone,
-        message=payload.message,
-    )
 
     return {"ok": True, "inquiry_id": inquiry_id}
 
@@ -178,12 +157,10 @@ def api_create_inquiry(payload: InquiryIn):
 
 @app.get("/")
 def read_index():
-    # Возвращаем главную страницу по абсолютному пути
     return FileResponse(os.path.join(BASE_DIR, "index.html"))
 
 @app.get("/{page}.html")
 def read_page(page: str):
-    # Возвращаем запрошенную страницу (например, catalog.html)
     file_path = os.path.join(BASE_DIR, f"{page}.html")
     if os.path.exists(file_path):
         return FileResponse(file_path)

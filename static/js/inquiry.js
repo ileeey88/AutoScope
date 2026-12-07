@@ -43,7 +43,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     const phone = document.getElementById('phone').value.trim();
     const message = document.getElementById('message').value.trim();
     
-    // Валидация
     let isValid = true;
     if (name.length < 2) { 
       document.getElementById('name-error').textContent = 'Минимум 2 символа'; 

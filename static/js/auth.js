@@ -8,13 +8,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const formLogin = document.getElementById('form-login');
   const formRegister = document.getElementById('form-register');
 
-  // Вспомогательная функция для вывода ошибок
   function showError(id, text) {
     const el = document.getElementById(id);
     if (el) el.textContent = text;
   }
 
-  // 1. Проверка авторизации (Меняем "Вход" на "Профиль")
   fetch('/api/me')
     .then(res => {
       if (res.ok) {
@@ -23,7 +21,6 @@ document.addEventListener('DOMContentLoaded', () => {
           navLogin.href = 'profile.html';
         }
       } else {
-        // Если пользователь не авторизован и находится на странице профиля — выкидываем на главную
         if (window.location.pathname.includes('profile.html')) {
           window.location.href = 'index.html';
         }
@@ -31,7 +28,6 @@ document.addEventListener('DOMContentLoaded', () => {
     })
     .catch(() => {});
 
-  // 2. Загрузка счетчика избранного (СРАЗУ ПРИ ЗАГРУЗКЕ СТРАНИЦЫ)
   fetch('/api/favorites')
     .then(res => {
       if (res.ok) return res.json();
@@ -52,10 +48,8 @@ document.addEventListener('DOMContentLoaded', () => {
     })
     .catch(() => {});
 
-  // 3. Логика модального окна
   if (navLogin && modal) {
     navLogin.addEventListener('click', (e) => {
-      // Если кнопка называется "Вход", открываем модалку. Если "Профиль" - даем перейти.
       if (navLogin.textContent.trim() === 'Вход') {
         e.preventDefault();
         modal.classList.remove('hidden');
@@ -73,7 +67,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 4. Переключение вкладок Вход/Регистрация
   if (tabLogin && tabRegister) {
     tabLogin.addEventListener('click', () => {
       tabLogin.classList.add('active');
@@ -90,7 +83,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 5. Обработка ВХОДА
   if (formLogin) {
     formLogin.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -118,7 +110,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 6. Обработка РЕГИСТРАЦИИ
   if (formRegister) {
     formRegister.addEventListener('submit', async (e) => {
       e.preventDefault();

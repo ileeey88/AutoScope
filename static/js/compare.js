@@ -13,7 +13,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       return;
     }
 
-    // Строим таблицу
     let html = `
       <div class="compare-header">
         <p style="margin:0; font-weight:bold;">Выбрано автомобилей: ${cars.length}</p>
@@ -51,16 +50,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     html += '</tbody></table></div>';
     container.innerHTML = html;
 
-    // Обработчик кнопки очистки
     document.getElementById('btn-clear-compare').addEventListener('click', async () => {
       if (!confirm('Вы уверены, что хотите удалить все автомобили из сравнения?')) return;
       
-      // Отправляем DELETE-запросы параллельно для всех машин
       await Promise.all(cars.map(car => 
         fetch(`/api/favorites/${car.id}`, { method: 'DELETE' })
       ));
       
-      // Перезагружаем страницу, чтобы обновить таблицу и счетчик в шапке
       window.location.reload();
     });
 

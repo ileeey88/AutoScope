@@ -4,7 +4,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     const res = await fetch('/api/cars');
     const cars = await res.json();
     
-    // Берем первые 4 машины
     const featured = cars.slice(0, 4);
     grid.innerHTML = featured.map(car => `
       <article class="card">

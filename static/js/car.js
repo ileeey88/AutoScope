@@ -11,16 +11,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (!res.ok) throw new Error('Не найдено');
     const car = await res.json();
 
-    // 1. Заполняем основные данные (текст)
     document.getElementById('car-title').textContent = `${car.brand} ${car.model} ${car.year}`;
     
-    // Убедимся, что цена заполняется (если на странице есть элемент с id="car-price")
     const priceEl = document.getElementById('car-price');
     if (priceEl) {
       priceEl.textContent = `${car.price.toLocaleString('ru-RU')} ₽`;
     }
     
-    // 2. Заполняем характеристики
     document.getElementById('car-specs').innerHTML = `
       <li><span>Марка</span> <strong>${car.brand}</strong></li>
       <li><span>Модель</span> <strong>${car.model}</strong></li>
@@ -33,13 +30,11 @@ document.addEventListener('DOMContentLoaded', async () => {
       <li><span>Пробег</span> <strong>${car.mileage.toLocaleString('ru-RU')} км</strong></li>
     `;
 
-    // 3. Заполняем описание (если есть элемент)
     const descEl = document.getElementById('car-description-text');
     if (descEl) {
       descEl.textContent = car.description;
     }
 
-    // 4. Генерируем карусель (асинхронно проверяем наличие фото)
     const wrapper = document.getElementById('swiper-wrapper');
     if (wrapper) {
       const MAX_PHOTOS = 10;
@@ -47,43 +42,38 @@ document.addEventListener('DOMContentLoaded', async () => {
       const baseName = pathParts[0];
       const extension = pathParts[1];
       
-      // Массив с путями (главное фото + потенциальные дополнительные)
       const possibleImages = [`/static/${car.image_url}`];
       for (let i = 2; i <= MAX_PHOTOS; i++) {
         possibleImages.push(`/static/${baseName}-${i}.${extension}`);
       }
 
-      // Асинхронная функция проверки существования файла
+  
       const checkImageExists = (url) => {
         return new Promise((resolve) => {
           const img = new Image();
-          img.onload = () => resolve(url);   // Файл есть
-          img.onerror = () => resolve(null); // Файла нет (браузер не пишет 404 в консоль при таком подходе)
+          img.onload = () => resolve(url);   
+          img.onerror = () => resolve(null); 
           img.src = url;
         });
       };
 
-      // Проверяем все картинки параллельно
+
       const results = await Promise.all(possibleImages.map(checkImageExists));
       
-      // Оставляем только существующие
       const validImages = results.filter(url => url !== null);
 
-      // Если вообще ничего не нашлось, ставим заглушку
       if (validImages.length === 0) {
         validImages.push('/static/img/logo.svg');
       }
 
-      // Рисуем слайды
       wrapper.innerHTML = validImages.map(imgSrc => `
         <div class="swiper-slide">
           <img src="${imgSrc}" alt="${car.brand} ${car.model}">
         </div>
       `).join('');
 
-      // Инициализируем Swiper
       new Swiper(".mySwiper", {
-        loop: validImages.length > 2, // Циклим только если фото больше 2
+        loop: validImages.length > 2, 
         pagination: { 
           el: ".swiper-pagination", 
           clickable: true 
@@ -95,11 +85,9 @@ document.addEventListener('DOMContentLoaded', async () => {
       });
     }
 
-    // 5. Показываем контент
     document.getElementById('car-content').style.display = 'block';
     document.getElementById('btn-contact').href = `contact-seller.html?car_id=${car.id}`;
     
-    // 6. Сохранение в историю
     try {
       const historyKey = 'carshop_history';
       let history = JSON.parse(localStorage.getItem(historyKey) || '[]');
@@ -109,7 +97,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       localStorage.setItem(historyKey, JSON.stringify(history));
     } catch (e) { console.error('Ошибка истории', e); }
 
-    // 7. Логика кнопки "В сравнение"
     const btnFav = document.getElementById('btn-favorite');
     let isFavorite = false;
 
@@ -169,7 +156,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
         await updateHeaderCounter();
       } else if (actionRes.status === 401) {
-        // Вместо перехода на login.html (которого больше нет), открываем модалку
         const modal = document.getElementById('auth-modal');
         if (modal) modal.classList.remove('hidden');
       } else {
