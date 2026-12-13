@@ -1,4 +1,4 @@
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
   const navLogin = document.getElementById('nav-login');
   const modal = document.getElementById('auth-modal');
   const closeBtn = document.getElementById('close-modal');
@@ -8,32 +8,36 @@ document.addEventListener('DOMContentLoaded', () => {
   const formLogin = document.getElementById('form-login');
   const formRegister = document.getElementById('form-register');
 
+  // Вспомогательная функция для вывода ошибок
   function showError(id, text) {
     const el = document.getElementById(id);
     if (el) el.textContent = text;
   }
 
-  fetch('/api/me')
-    .then(res => {
-      if (res.ok) {
-        if (navLogin) {
-          navLogin.textContent = 'Профиль';
-          navLogin.href = 'profile.html';
-        }
-      } else {
-        if (window.location.pathname.includes('profile.html')) {
-          window.location.href = 'index.html';
-        }
+  // 1. Проверка авторизации (Меняем "Вход" на "Профиль")
+  try {
+    const res = await fetch('/api/me');
+    if (res.ok) {
+      if (navLogin) {
+        navLogin.textContent = 'Профиль';
+        navLogin.href = 'profile.html';
       }
-    })
-    .catch(() => {});
+    } else {
+      // Если пользователь не авторизован и находится на странице профиля — выкидываем на главную
+      if (window.location.pathname.includes('profile.html')) {
+        window.location.href = 'index.html';
+        return;
+      }
+    }
+  } catch (e) {
+    console.error('Ошибка проверки авторизации', e);
+  }
 
-  fetch('/api/favorites')
-    .then(res => {
-      if (res.ok) return res.json();
-      return [];
-    })
-    .then(favorites => {
+  // 2. Загрузка счетчика избранного
+  try {
+    const res = await fetch('/api/favorites');
+    if (res.ok) {
+      const favorites = await res.json();
       const compareLink = document.getElementById('compare-link');
       const compareCount = document.getElementById('compare-count');
       
@@ -45,9 +49,10 @@ document.addEventListener('DOMContentLoaded', () => {
           compareLink.style.visibility = 'hidden';
         }
       }
-    })
-    .catch(() => {});
+    }
+  } catch (e) {}
 
+  // 3. Логика модального окна
   if (navLogin && modal) {
     navLogin.addEventListener('click', (e) => {
       if (navLogin.textContent.trim() === 'Вход') {
@@ -67,6 +72,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // 4. Переключение вкладок Вход/Регистрация
   if (tabLogin && tabRegister) {
     tabLogin.addEventListener('click', () => {
       tabLogin.classList.add('active');
@@ -83,6 +89,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // 5. Обработка ВХОДА
   if (formLogin) {
     formLogin.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -99,7 +106,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         
         if (res.ok) {
-          window.location.reload();
+          window.location.reload(); // Перезагружаем страницу, чтобы шапка обновилась
         } else {
           const err = await res.json();
           showError('login-error', typeof err.detail === 'string' ? err.detail : 'Неверный email или пароль');
@@ -110,6 +117,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // 6. Обработка РЕГИСТРАЦИИ
   if (formRegister) {
     formRegister.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -136,5 +144,50 @@ document.addEventListener('DOMContentLoaded', () => {
         showError('register-error', 'Ошибка соединения с сервером');
       }
     });
+  }
+
+  // 7. Логика профиля (история, заявки, выход)
+  if (window.location.pathname.includes('profile.html')) {
+    // Загрузка истории (если у вас есть такая логика в profile.html, она может быть здесь или в отдельном скрипте)
+    
+    // Загрузка заявок
+    try {
+      const inqRes = await fetch('/api/inquiries/my');
+      if (inqRes.ok) {
+        const inquiries = await inqRes.json();
+        const section = document.getElementById('inquiries-section');
+        const list = document.getElementById('inquiries-list');
+
+        if (inquiries.length > 0 && section && list) {
+          section.style.display = 'block';
+          list.innerHTML = inquiries.map(inq => `
+            <li>
+              <div class="history-card">
+                <img src="/static/${escapeHTML(inq.image_url)}" alt="${escapeHTML(inq.brand)} ${escapeHTML(inq.model)}" class="history-card__img">
+                <div class="history-card__body">
+                  <h3>Заявка по: ${escapeHTML(inq.brand)} ${escapeHTML(inq.model)} (${inq.year})</h3>
+                  <p style="color: var(--color-muted); font-size: 0.9rem; margin-bottom: 5px;">
+                    Дата: ${new Date(inq.created_at).toLocaleString('ru-RU')}
+                  </p>
+                  <p><em>«${escapeHTML(inq.message)}»</em></p>
+                </div>
+              </div>
+            </li>
+          `).join('');
+        }
+      }
+    } catch (e) {
+      console.error('Ошибка загрузки заявок', e);
+    }
+
+    // Выход из аккаунта
+    const btnLogout = document.getElementById('btn-logout');
+    if (btnLogout) {
+      btnLogout.addEventListener('click', async () => {
+        await fetch('/api/logout', { method: 'POST' });
+        localStorage.removeItem('carshop_history'); // Очищаем историю при выходе
+        window.location.href = 'index.html';
+      });
+    }
   }
 });

@@ -57,6 +57,7 @@ def init_db() -> None:
             CREATE TABLE IF NOT EXISTS inquiries (
                 id         INTEGER PRIMARY KEY AUTOINCREMENT,
                 car_id     INTEGER NOT NULL REFERENCES cars(id) ON DELETE CASCADE,
+                user_id    INTEGER REFERENCES users(id) ON DELETE SET NULL, 
                 name       TEXT NOT NULL,
                 email      TEXT NOT NULL,
                 phone      TEXT,

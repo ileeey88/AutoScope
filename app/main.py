@@ -139,23 +139,27 @@ def api_remove_favorite(car_id: int, request: Request):
     return {"ok": True}
 
 @app.post("/api/inquiries", status_code=201)
-def api_create_inquiry(payload: InquiryIn):
+def api_create_inquiry(payload: InquiryIn, request: Request):
     car = crud.get_car(payload.car_id)
     if car is None:
         raise HTTPException(status_code=404, detail="Автомобиль не найден")
 
+    user_id = current_user_id(request) # Получаем ID, если залогинен (или None)
+
     inquiry_id = crud.create_inquiry(
         car_id=payload.car_id,
+        user_id=user_id,
         name=payload.name,
         email=payload.email,
         phone=payload.phone,
         message=payload.message,
     )
-
-    car_title = f"{car['brand']} {car['model']} {car['year']}"
-
     return {"ok": True, "inquiry_id": inquiry_id}
 
+@app.get("/api/inquiries/my")
+def api_my_inquiries(request: Request):
+    user_id = require_user(request)
+    return crud.list_inquiries_by_user(user_id)
 
 
 @app.get("/")

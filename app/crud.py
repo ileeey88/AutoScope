@@ -117,31 +117,34 @@ def remove_favorite(user_id: int, car_id: int) -> None:
         conn.close()
 
 
-def create_inquiry(
-    car_id: int, name: str, email: str, phone: str | None, message: str
-) -> int:
+def create_inquiry(car_id: int, user_id: int | None, name: str, email: str, phone: str | None, message: str) -> int:
     conn = get_connection()
     try:
         cur = conn.execute(
             """
-            INSERT INTO inquiries (car_id, name, email, phone, message)
-            VALUES (?, ?, ?, ?, ?)
+            INSERT INTO inquiries (car_id, user_id, name, email, phone, message)
+            VALUES (?, ?, ?, ?, ?, ?)
             """,
-            (car_id, name, email, phone, message),
+            (car_id, user_id, name, email, phone, message),
         )
         conn.commit()
-        return cur.lastrowid  
+        return cur.lastrowid
     finally:
         conn.close()
 
 
-def list_inquiries_for_car(car_id: int) -> list[dict]:
-    """Пригодится для отладки/демонстрации на защите."""
+def list_inquiries_by_user(user_id: int) -> list[dict]:
     conn = get_connection()
     try:
         cur = conn.execute(
-            "SELECT id, name, email, phone, message, created_at FROM inquiries WHERE car_id = ? ORDER BY created_at DESC",
-            (car_id,),
+            """
+            SELECT i.id, i.message, i.created_at, c.brand, c.model, c.year, c.image_url
+            FROM inquiries i
+            JOIN cars c ON c.id = i.car_id
+            WHERE i.user_id = ?
+            ORDER BY i.created_at DESC
+            """,
+            (user_id,),
         )
         return [dict(row) for row in cur.fetchall()]
     finally:
