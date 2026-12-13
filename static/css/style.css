@@ -696,3 +696,10 @@ h3 { font-size: 1.05rem; margin: 0 0 0.5rem; }
 .site-footer a { color: #fff; }
 .footer-col { flex: 1; min-width: 200px; }
 .footer-col p { margin: 5px 0; }
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 2rem;
+}

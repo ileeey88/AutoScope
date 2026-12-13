@@ -2,6 +2,7 @@
 import os
 from contextlib import asynccontextmanager
 from pathlib import Path
+from fastapi import Query
 
 import httpx
 from fastapi import FastAPI, HTTPException, Request
@@ -67,8 +68,35 @@ async def get_exchange_rate():
         raise HTTPException(status_code=502, detail=f"Ошибка получения курса: {str(e)}")
 
 @app.get("/api/cars")
-def api_list_cars():
-    return crud.list_cars()
+def api_list_cars(
+    page: int = Query(1, ge=1), 
+    limit: int = Query(12, ge=1, le=50), 
+    brand: str | None = None,
+    body: str | None = None,
+    transmission: str | None = None,
+    drive: str | None = None,
+    price_min: int | None = None,
+    price_max: int | None = None,
+    year_min: int | None = None,
+    year_max: int | None = None,
+    mileage_min: int | None = None,
+    mileage_max: int | None = None,
+    power_min: int | None = None,
+    power_max: int | None = None,
+    search: str | None = None,
+    sort: str = "price-up"
+):
+    offset = (page - 1) * limit
+    
+    return crud.list_cars(
+        limit=limit, offset=offset,
+        brand=brand, body=body, transmission=transmission, drive=drive,
+        price_min=price_min, price_max=price_max,
+        year_min=year_min, year_max=year_max,
+        mileage_min=mileage_min, mileage_max=mileage_max,
+        power_min=power_min, power_max=power_max,
+        search=search, sort=sort
+    )
 
 @app.get("/api/cars/{car_id}")
 def api_get_car(car_id: int):

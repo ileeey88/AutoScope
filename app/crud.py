@@ -41,18 +41,79 @@ def create_user(email: str, password_hash: str, name: str) -> dict:
     return get_user_by_id(user_id)  
 
 
-def list_cars() -> list[dict]:
+def list_cars(
+    limit: int = 6, 
+    offset: int = 0, 
+    brand: str | None = None,
+    body: str | None = None,
+    transmission: str | None = None,
+    drive: str | None = None,
+    price_min: int | None = None,
+    price_max: int | None = None,
+    year_min: int | None = None,
+    year_max: int | None = None,
+    mileage_min: int | None = None,
+    mileage_max: int | None = None,
+    power_min: int | None = None,
+    power_max: int | None = None,
+    search: str | None = None,
+    sort: str = "price-up"
+) -> dict:
     conn = get_connection()
     try:
-        cur = conn.execute(
-            """
+        where_clauses = []
+        params = []
+
+        if brand: where_clauses.append("brand = ?"); params.append(brand)
+        if body: where_clauses.append("body = ?"); params.append(body)
+        if transmission: where_clauses.append("transmission = ?"); params.append(transmission)
+        if drive: where_clauses.append("drive = ?"); params.append(drive)
+        
+        if price_min: where_clauses.append("price >= ?"); params.append(price_min)
+        if price_max: where_clauses.append("price <= ?"); params.append(price_max)
+        if year_min: where_clauses.append("year >= ?"); params.append(year_min)
+        if year_max: where_clauses.append("year <= ?"); params.append(year_max)
+        if mileage_min: where_clauses.append("mileage >= ?"); params.append(mileage_min)
+        if mileage_max: where_clauses.append("mileage <= ?"); params.append(mileage_max)
+        if power_min: where_clauses.append("power >= ?"); params.append(power_min)
+        if power_max: where_clauses.append("power <= ?"); params.append(power_max)
+        
+        if search:
+            where_clauses.append("(brand LIKE ? OR model LIKE ?)")
+            params.extend([f"%{search}%", f"%{search}%"])
+
+        where_sql = " WHERE " + " AND ".join(where_clauses) if where_clauses else ""
+
+        count_sql = f"SELECT COUNT(*) as count FROM cars{where_sql}"
+        total_count = conn.execute(count_sql, params).fetchone()["count"]
+
+        order_sql = " ORDER BY "
+        if sort == "price-up": order_sql += "price ASC"
+        elif sort == "price-down": order_sql += "price DESC"
+        elif sort == "year": order_sql += "year DESC"
+        elif sort == "mileage": order_sql += "mileage ASC"
+        elif sort == "power": order_sql += "power DESC"
+        else: order_sql += "id ASC"
+
+        query_sql = f"""
             SELECT id, brand, model, year, body, engine, power, transmission,
                    drive, mileage, price, description, image_url
             FROM cars
-            ORDER BY id
-            """
-        )
-        return [dict(row) for row in cur.fetchall()]
+            {where_sql}
+            {order_sql}
+            LIMIT ? OFFSET ?
+        """
+        final_params = params + [limit, offset]
+        
+        cur = conn.execute(query_sql, final_params)
+        cars = [dict(row) for row in cur.fetchall()]
+
+        return {
+            "cars": cars,
+            "total": total_count,
+            "limit": limit,
+            "offset": offset
+        }
     finally:
         conn.close()
 
