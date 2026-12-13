@@ -10,8 +10,10 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   if (!form || !grid) return;
 
+  // 1. Загружаем курс валют
   loadExchangeRate();
 
+  // 2. Обработчик кнопки "Показать все фильтры"
   if (toggleBtn && advancedFilters) {
     toggleBtn.addEventListener('click', () => {
       advancedFilters.classList.toggle('hidden');
@@ -19,24 +21,33 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
 
+  // 3. Загрузка данных
   try {
     const res = await fetch('/api/cars');
     allCars = await res.json();
     await refreshFavorites();
     fillFilterOptions();
-    renderCars(allCars);
+    
+    // Применяем фильтры из URL при загрузке (если они есть)
+    applyFiltersFromURL();
+    
   } catch (e) {
     grid.innerHTML = `<p style="color:red;">Ошибка: ${e.message}</p>`;
   }
 
+  // 4. Обработчики формы
   form.addEventListener('submit', (event) => {
     event.preventDefault();
     applyFilters();
   });
   
   form.addEventListener('reset', () => {
+    // Очищаем URL при сбросе
+    window.history.pushState({}, '', window.location.pathname);
     setTimeout(() => renderCars(allCars), 10);
   });
+
+  // --- ФУНКЦИИ ---
 
   async function loadExchangeRate() {
     const rateElement = document.getElementById('exchange-rate');
@@ -69,8 +80,32 @@ document.addEventListener('DOMContentLoaded', async () => {
     addOptions('filter-drive', drives);
   }
 
+  // Чтение фильтров из URL
+  function applyFiltersFromURL() {
+    const params = new URLSearchParams(window.location.search);
+    
+    if (params.has('search')) document.getElementById('filter-search').value = params.get('search');
+    if (params.has('brand')) document.getElementById('filter-brand').value = params.get('brand');
+    if (params.has('body')) document.getElementById('filter-body').value = params.get('body');
+    if (params.has('transmission')) document.getElementById('filter-transmission').value = params.get('transmission');
+    if (params.has('drive')) document.getElementById('filter-drive').value = params.get('drive');
+    if (params.has('price_min')) document.getElementById('filter-price-min').value = params.get('price_min');
+    if (params.has('price_max')) document.getElementById('filter-price-max').value = params.get('price_max');
+    if (params.has('year_min')) document.getElementById('filter-year-min').value = params.get('year_min');
+    if (params.has('year_max')) document.getElementById('filter-year-max').value = params.get('year_max');
+    if (params.has('mileage_min')) document.getElementById('filter-mileage-min').value = params.get('mileage_min');
+    if (params.has('mileage_max')) document.getElementById('filter-mileage-max').value = params.get('mileage_max');
+    if (params.has('power_min')) document.getElementById('filter-power-min').value = params.get('power_min');
+    if (params.has('power_max')) document.getElementById('filter-power-max').value = params.get('power_max');
+    if (params.has('sort')) document.getElementById('filter-sort').value = params.get('sort');
+
+    applyFilters();
+  }
+
   function applyFilters() {
+    // Собираем все значения
     const f = {
+      search: document.getElementById('filter-search')?.value.trim().toLowerCase() || '',
       brand: document.getElementById('filter-brand').value,
       body: document.getElementById('filter-body').value,
       transmission: document.getElementById('filter-transmission').value,
@@ -85,19 +120,28 @@ document.addEventListener('DOMContentLoaded', async () => {
       powerMax: document.getElementById('filter-power-max').value,
       sort: document.getElementById('filter-sort').value,
     };
+
+    // ПРОВЕРКА ДИАПАЗОНОВ (Пункт 9)
     const ranges = [
       { min: f.priceMin, max: f.priceMax, name: 'Цена' },
       { min: f.yearMin, max: f.yearMax, name: 'Год' },
       { min: f.mileageMin, max: f.mileageMax, name: 'Пробег' },
       { min: f.powerMin, max: f.powerMax, name: 'Мощность' }
     ];
+
     for (const r of ranges) {
       if (r.min && r.max && Number(r.min) > Number(r.max)) {
         alert(`Ошибка в фильтре "${r.name}": значение "От" не может быть больше "До".`);
-        return; 
+        return;
       }
     }
+
+    // ФИЛЬТРАЦИЯ
     let filtered = allCars.filter(car => {
+      if (f.search) {
+        const searchStr = `${car.brand} ${car.model}`.toLowerCase();
+        if (!searchStr.includes(f.search)) return false;
+      }
       if (f.brand && car.brand !== f.brand) return false;
       if (f.body && car.body !== f.body) return false;
       if (f.transmission && car.transmission !== f.transmission) return false;
@@ -113,6 +157,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       return true;
     });
 
+    // СОРТИРОВКА
     filtered.sort((a, b) => {
       switch (f.sort) {
         case 'price-up':   return a.price - b.price;
@@ -124,6 +169,27 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
     });
 
+    // ОБНОВЛЕНИЕ URL
+    const params = new URLSearchParams();
+    if (f.search) params.set('search', f.search);
+    if (f.brand) params.set('brand', f.brand);
+    if (f.body) params.set('body', f.body);
+    if (f.transmission) params.set('transmission', f.transmission);
+    if (f.drive) params.set('drive', f.drive);
+    if (f.priceMin) params.set('price_min', f.priceMin);
+    if (f.priceMax) params.set('price_max', f.priceMax);
+    if (f.yearMin) params.set('year_min', f.yearMin);
+    if (f.yearMax) params.set('year_max', f.yearMax);
+    if (f.mileageMin) params.set('mileage_min', f.mileageMin);
+    if (f.mileageMax) params.set('mileage_max', f.mileageMax);
+    if (f.powerMin) params.set('power_min', f.powerMin);
+    if (f.powerMax) params.set('power_max', f.powerMax);
+    if (f.sort !== 'price-up') params.set('sort', f.sort); // Не добавляем, если это дефолт
+
+    const newUrl = window.location.pathname + (params.toString() ? '?' + params.toString() : '');
+    window.history.pushState({}, '', newUrl);
+
+    // ОТРИСОВКА
     renderCars(filtered);
   }
 
