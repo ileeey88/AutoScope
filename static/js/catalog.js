@@ -15,18 +15,13 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (toggleBtn && advancedFilters) {
     toggleBtn.addEventListener('click', () => {
       advancedFilters.classList.toggle('hidden');
-      if (advancedFilters.classList.contains('hidden')) {
-        toggleBtn.textContent = 'Показать все фильтры ▼';
-      } else {
-        toggleBtn.textContent = 'Скрыть фильтры ▲';
-      }
+      toggleBtn.textContent = advancedFilters.classList.contains('hidden') ? 'Показать все фильтры ▼' : 'Скрыть фильтры ▲';
     });
   }
 
   try {
     const res = await fetch('/api/cars');
     allCars = await res.json();
-
     await refreshFavorites();
     fillFilterOptions();
     renderCars(allCars);
@@ -46,17 +41,14 @@ document.addEventListener('DOMContentLoaded', async () => {
   async function loadExchangeRate() {
     const rateElement = document.getElementById('exchange-rate');
     if (!rateElement) return;
-
     try {
       rateElement.textContent = 'Курс ЦБ: загрузка...';
       const res = await fetch('/api/exchange-rate');
       if (!res.ok) throw new Error('Ошибка сервера');
-      
       const data = await res.json();
       rateElement.textContent = `Курс ЦБ: 1 USD = ${data.usd.toFixed(2)} ₽`;
     } catch (error) {
       rateElement.textContent = 'Не удалось загрузить курс валют';
-      console.error('Ошибка API:', error);
     }
   }
 
@@ -68,7 +60,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     
     const addOptions = (id, values) => {
       const el = document.getElementById(id);
-      if (el) values.forEach(v => el.insertAdjacentHTML('beforeend', `<option value="${v}">${v}</option>`));
+      if (el) values.forEach(v => el.insertAdjacentHTML('beforeend', `<option value="${escapeHTML(v)}">${escapeHTML(v)}</option>`));
     };
 
     addOptions('filter-brand', brands);
@@ -99,19 +91,14 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (f.body && car.body !== f.body) return false;
       if (f.transmission && car.transmission !== f.transmission) return false;
       if (f.drive && car.drive !== f.drive) return false;
-
       if (f.priceMin && car.price < Number(f.priceMin)) return false;
       if (f.priceMax && car.price > Number(f.priceMax)) return false;
-
       if (f.yearMin && car.year < Number(f.yearMin)) return false;
       if (f.yearMax && car.year > Number(f.yearMax)) return false;
-
       if (f.mileageMin && car.mileage < Number(f.mileageMin)) return false;
       if (f.mileageMax && car.mileage > Number(f.mileageMax)) return false;
-
       if (f.powerMin && car.power < Number(f.powerMin)) return false;
       if (f.powerMax && car.power > Number(f.powerMax)) return false;
-
       return true;
     });
 
@@ -147,24 +134,19 @@ document.addEventListener('DOMContentLoaded', async () => {
       <li class="${cardClass}" id="card-${car.id}">
         <a class="card__link" href="car.html?id=${car.id}">
           <div class="card__media">
-            <img src="/static/${car.image_url}" alt="${car.brand} ${car.model}">
+            <img src="/static/${escapeHTML(car.image_url)}" alt="${escapeHTML(car.brand)} ${escapeHTML(car.model)}">
           </div>
         </a>
         <div class="card__body">
-          <h2><a class="card__link" href="car.html?id=${car.id}">${car.brand} ${car.model}</a></h2>
-          <p>${car.body} · ${car.year} · ${car.engine} · ${car.power} л.с.<br>${car.mileage.toLocaleString('ru-RU')} км</p>
+          <h2><a class="card__link" href="car.html?id=${car.id}">${escapeHTML(car.brand)} ${escapeHTML(car.model)}</a></h2>
+          <p>${escapeHTML(car.body)} · ${car.year} · ${escapeHTML(car.engine)} · ${car.power} л.с.<br>${car.mileage.toLocaleString('ru-RU')} км</p>
           <p class="card__price">${car.price.toLocaleString('ru-RU')} ₽</p>
-          
-          <button class="${btnClass} btn-card-compare" data-id="${car.id}">
-            ${btnText}
-          </button>
+          <button class="${btnClass} btn-card-compare" data-id="${car.id}">${btnText}</button>
         </div>
       </li>
     `}).join('');
 
-    document.querySelectorAll('.btn-card-compare').forEach(btn => {
-      btn.addEventListener('click', handleCompareClick);
-    });
+    document.querySelectorAll('.btn-card-compare').forEach(btn => btn.addEventListener('click', handleCompareClick));
   }
 
   async function refreshFavorites() {
@@ -173,7 +155,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (favRes.ok) {
         const favs = await favRes.json();
         favoriteIds = favs.map(f => f.id);
-        
         const counter = document.getElementById('compare-count');
         const link = document.getElementById('compare-link');
         if (counter && link) {
@@ -221,10 +202,12 @@ document.addEventListener('DOMContentLoaded', async () => {
         btn.textContent = 'Убрать из сравнения';
         btn.classList.add('btn--ghost');
       }
-      
       await refreshFavorites();
     } else if (res.status === 401) {
       document.getElementById('auth-modal').classList.remove('hidden');
+    } else if (res.status === 400) {
+      const err = await res.json();
+      alert(err.detail || 'Ошибка при добавлении');
     } else {
       alert('Ошибка при добавлении');
     }

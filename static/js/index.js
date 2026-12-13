@@ -1,5 +1,7 @@
 document.addEventListener('DOMContentLoaded', async () => {
   const grid = document.getElementById('featured-grid');
+  if (!grid) return;
+
   try {
     const res = await fetch('/api/cars');
     const cars = await res.json();
@@ -9,12 +11,12 @@ document.addEventListener('DOMContentLoaded', async () => {
       <article class="card">
         <a class="card__link" href="car.html?id=${car.id}">
           <div class="card__media">
-            <img src="/static/${car.image_url}" alt="${car.brand} ${car.model}">
+            <img src="/static/${escapeHTML(car.image_url)}" alt="${escapeHTML(car.brand)} ${escapeHTML(car.model)}">
           </div>
         </a>
         <div class="card__body">
-          <h3><a class="card__link" href="car.html?id=${car.id}">${car.brand} ${car.model}</a></h3>
-          <p>${car.engine}, ${car.transmission}, ${car.power} л.с.</p>
+          <h3><a class="card__link" href="car.html?id=${car.id}">${escapeHTML(car.brand)} ${escapeHTML(car.model)}</a></h3>
+          <p>${escapeHTML(car.engine)}, ${escapeHTML(car.transmission)}, ${car.power} л.с.</p>
           <p class="card__price">${car.price.toLocaleString('ru-RU')} ₽</p>
         </div>
       </article>

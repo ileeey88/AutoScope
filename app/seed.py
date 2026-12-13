@@ -77,8 +77,8 @@ def seed():
                     """
                     INSERT INTO cars (brand, model, year, body, engine, power,
                                       transmission, drive, mileage, price,
-                                      description, image_url, seller_email)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                                      description, image_url)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                     c,
                 )

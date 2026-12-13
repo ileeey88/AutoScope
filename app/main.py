@@ -34,7 +34,7 @@ app.add_middleware(
     https_only=False,  
 )
 
-BASE_DIR = "/app"
+BASE_DIR = Path(__file__).resolve().parent.parent
 STATIC_DIR = os.path.join(BASE_DIR, "static")
 
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
@@ -126,6 +126,9 @@ def api_add_favorite(payload: FavoriteIn, request: Request):
     car = crud.get_car(payload.car_id)
     if car is None:
         raise HTTPException(status_code=404, detail="Автомобиль не найден")
+    current_favorites = crud.list_favorites(user_id)
+    if len(current_favorites) >= 4: 
+        raise HTTPException(status_code=400, detail="Можно сравнивать не более 4 автомобилей")
     crud.add_favorite(user_id, payload.car_id)
     return {"ok": True}
 
