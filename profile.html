@@ -35,7 +35,10 @@
   <main class="container">
     <h1>Личный кабинет</h1>
     
-    <div class="feedback-form" style="max-width: 600px; margin-bottom: 2rem;">
+  <div class="profile-grid">
+    
+    <!-- 1. Данные пользователя -->
+    <div class="feedback-form">
       <h2>Ваши данные</h2>
       <p><strong>Имя:</strong> <span id="profile-name">Загрузка...</span></p>
       <p><strong>Email:</strong> <span id="profile-email"></span></p>
@@ -43,7 +46,9 @@
       
       <button class="btn btn--ghost" id="btn-logout" style="margin-top: 1.5rem;">Выйти из аккаунта</button>
     </div>
-    <div class="feedback-form" style="max-width: 600px; margin: 2rem 0;">
+
+    <!-- 2. Смена пароля -->
+    <div class="feedback-form">
       <h2>Смена пароля</h2>
       <form id="change-password-form">
         <div class="field">
@@ -55,14 +60,11 @@
           <input id="new-password" type="password" required minlength="6">
         </div>
         <div class="error-message" id="password-error" style="margin-bottom: 10px;"></div>
-        <button class="btn" type="submit">Сменить пароль</button>
+        <button class="btn" type="submit" style="width: 100%;">Сменить пароль</button>
       </form>
     </div>
-    <section id="inquiries-section" style="display: none; margin-top: 3rem;">
-      <h2>Мои заявки</h2>
-      <ul class="history-list" id="inquiries-list">
-      </ul>
-    </section>
+
+  </div>
     <section id="history-section" style="display: none;">
       <h2>Недавно просмотренные</h2>
       <ul class="history-list" id="history-list">
