@@ -85,7 +85,18 @@ document.addEventListener('DOMContentLoaded', async () => {
       powerMax: document.getElementById('filter-power-max').value,
       sort: document.getElementById('filter-sort').value,
     };
-
+    const ranges = [
+      { min: f.priceMin, max: f.priceMax, name: 'Цена' },
+      { min: f.yearMin, max: f.yearMax, name: 'Год' },
+      { min: f.mileageMin, max: f.mileageMax, name: 'Пробег' },
+      { min: f.powerMin, max: f.powerMax, name: 'Мощность' }
+    ];
+    for (const r of ranges) {
+      if (r.min && r.max && Number(r.min) > Number(r.max)) {
+        alert(`Ошибка в фильтре "${r.name}": значение "От" не может быть больше "До".`);
+        return; 
+      }
+    }
     let filtered = allCars.filter(car => {
       if (f.brand && car.brand !== f.brand) return false;
       if (f.body && car.body !== f.body) return false;

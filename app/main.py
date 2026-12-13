@@ -24,14 +24,14 @@ async def lifespan(app: FastAPI):
     yield
 
 app = FastAPI(title="AutoScope API", lifespan=lifespan)
-
+IS_PRODUCTION = os.getenv("ENV") == "production"
 app.add_middleware(
     SessionMiddleware,
     secret_key=SECRET_KEY,
     session_cookie=SESSION_COOKIE_NAME,
     max_age=14 * 24 * 3600, 
     same_site="lax",
-    https_only=False,  
+    https_only=IS_PRODUCTION,  
 )
 
 BASE_DIR = Path(__file__).resolve().parent.parent

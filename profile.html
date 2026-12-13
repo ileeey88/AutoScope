@@ -111,6 +111,7 @@
 
       document.getElementById('btn-logout').addEventListener('click', async () => {
         await fetch('/api/logout', { method: 'POST' });
+        localStorage.removeItem('carshop_history');
         window.location.href = 'index.html';
       });
     });
