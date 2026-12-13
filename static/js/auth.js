@@ -148,7 +148,36 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // 7. Логика профиля (история, заявки, выход)
   if (window.location.pathname.includes('profile.html')) {
-    // Загрузка истории (если у вас есть такая логика в profile.html, она может быть здесь или в отдельном скрипте)
+        // Обработка смены пароля
+    const changePassForm = document.getElementById('change-password-form');
+    if (changePassForm) {
+      changePassForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const errEl = document.getElementById('password-error');
+        errEl.textContent = '';
+        
+        const old_password = document.getElementById('old-password').value;
+        const new_password = document.getElementById('new-password').value;
+        
+        try {
+          const res = await fetch('/api/change-password', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ old_password, new_password })
+          });
+          
+          if (res.ok) {
+            alert('Пароль успешно изменен! Пожалуйста, войдите заново.');
+            window.location.href = 'index.html'; // Выкидываем на главную (сессия сброшена)
+          } else {
+            const err = await res.json();
+            errEl.textContent = err.detail || 'Ошибка смены пароля';
+          }
+        } catch (e) {
+          errEl.textContent = 'Ошибка соединения с сервером';
+        }
+      });
+    }
     
     // Загрузка заявок
     try {

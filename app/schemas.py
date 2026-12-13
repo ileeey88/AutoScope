@@ -47,3 +47,7 @@ class InquiryIn(BaseModel):
     email: EmailStr
     phone: Optional[str] = Field(default=None, max_length=30)
     message: str = Field(min_length=10, max_length=2000)
+
+class PasswordChangeIn(BaseModel):
+    old_password: str
+    new_password: str = Field(min_length=6, max_length=72)

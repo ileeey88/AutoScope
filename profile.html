@@ -43,6 +43,21 @@
       
       <button class="btn btn--ghost" id="btn-logout" style="margin-top: 1.5rem;">Выйти из аккаунта</button>
     </div>
+    <div class="feedback-form" style="max-width: 600px; margin: 2rem 0;">
+      <h2>Смена пароля</h2>
+      <form id="change-password-form">
+        <div class="field">
+          <label for="old-password">Текущий пароль</label>
+          <input id="old-password" type="password" required>
+        </div>
+        <div class="field">
+          <label for="new-password">Новый пароль (мин. 6 символов)</label>
+          <input id="new-password" type="password" required minlength="6">
+        </div>
+        <div class="error-message" id="password-error" style="margin-bottom: 10px;"></div>
+        <button class="btn" type="submit">Сменить пароль</button>
+      </form>
+    </div>
     <section id="inquiries-section" style="display: none; margin-top: 3rem;">
       <h2>Мои заявки</h2>
       <ul class="history-list" id="inquiries-list">

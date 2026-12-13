@@ -210,3 +210,24 @@ def list_inquiries_by_user(user_id: int) -> list[dict]:
         return [dict(row) for row in cur.fetchall()]
     finally:
         conn.close()
+def get_user_by_id_with_hash(user_id: int) -> dict | None:
+    conn = get_connection()
+    try:
+        cur = conn.execute(
+            "SELECT id, email, password_hash, name, created_at FROM users WHERE id = ?",
+            (user_id,),
+        )
+        return row_to_dict(cur.fetchone())
+    finally:
+        conn.close()
+
+def update_user_password(user_id: int, new_password_hash: str) -> None:
+    conn = get_connection()
+    try:
+        conn.execute(
+            "UPDATE users SET password_hash = ? WHERE id = ?",
+            (new_password_hash, user_id),
+        )
+        conn.commit()
+    finally:
+        conn.close()

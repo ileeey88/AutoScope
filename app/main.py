@@ -17,6 +17,10 @@ from .schemas import (
     RegisterIn, LoginIn, FavoriteIn, InquiryIn,
     UserOut, CarOut,
 )
+from .schemas import (
+    RegisterIn, LoginIn, FavoriteIn, InquiryIn,
+    UserOut, CarOut, PasswordChangeIn 
+)
 
 
 @asynccontextmanager
@@ -200,3 +204,21 @@ def read_page(page: str):
     if os.path.exists(file_path):
         return FileResponse(file_path)
     raise HTTPException(status_code=404, detail="Page not found")
+
+@app.post("/api/change-password")
+def api_change_password(payload: PasswordChangeIn, request: Request):
+    user_id = require_user(request)
+    
+    user = crud.get_user_by_id_with_hash(user_id)
+    if user is None:
+        raise HTTPException(status_code=404, detail="Пользователь не найден")
+    
+    if not verify_password(payload.old_password, user["password_hash"]):
+        raise HTTPException(status_code=400, detail="Неверный старый пароль")
+    
+    new_hash = hash_password(payload.new_password)
+    crud.update_user_password(user_id, new_hash)
+    
+    request.session.clear()
+    
+    return {"ok": True, "message": "Пароль изменен. Пожалуйста, войдите заново."}
