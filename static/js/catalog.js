@@ -1,6 +1,6 @@
 let favoriteIds = [];
 let currentPage = 1;
-const itemsPerPage = 12;
+const itemsPerPage = 12; // Показываем по 12 машин
 
 document.addEventListener('DOMContentLoaded', async () => {
   const form = document.getElementById('filters-form');
@@ -20,15 +20,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
 
+  // Загружаем данные для фильтров и избранного, затем каталог
   await refreshFavorites();
   await fillFilterOptions();
-  
-  // Загружаем первую страницу
   applyFiltersFromURL();
 
   form.addEventListener('submit', (event) => {
     event.preventDefault();
-    currentPage = 1; // Сбрасываем на первую страницу при новых фильтрах
+    currentPage = 1; 
     applyFilters();
   });
   
@@ -39,17 +38,19 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
 
   // Пагинация
-  document.getElementById('btn-prev').addEventListener('click', () => {
+  document.getElementById('btn-prev')?.addEventListener('click', () => {
     if (currentPage > 1) {
       currentPage--;
-      fetchCars(); // Загружаем предыдущую страницу
+      fetchCars(); 
     }
   });
 
-  document.getElementById('btn-next').addEventListener('click', () => {
+  document.getElementById('btn-next')?.addEventListener('click', () => {
     currentPage++;
-    fetchCars(); // Загружаем следующую страницу
+    fetchCars(); 
   });
+
+  // --- ФУНКЦИИ ---
 
   async function loadExchangeRate() {
     const rateElement = document.getElementById('exchange-rate');
@@ -66,11 +67,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   async function fillFilterOptions() {
-    // Для заполнения фильтров нам нужны все уникальные значения.
-    // Так как мы не хотим грузить все машины, сделаем простой запрос без фильтров, 
-    // чтобы получить уникальные значения (в реальном проекте для этого делают отдельный API).
     try {
-      const res = await fetch('/api/cars?limit=100'); // Загружаем больше данных только для фильтров
+      const res = await fetch('/api/cars?limit=100'); 
       const data = await res.json();
       const cars = data.cars;
       
@@ -114,42 +112,60 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   function applyFilters() {
-    // Проверка диапазонов
     const ranges = [
       { min: document.getElementById('filter-price-min').value, max: document.getElementById('filter-price-max').value, name: 'Цена' },
-      // ... остальные диапазоны ...
+      { min: document.getElementById('filter-year-min').value, max: document.getElementById('filter-year-max').value, name: 'Год' },
+      { min: document.getElementById('filter-mileage-min').value, max: document.getElementById('filter-mileage-max').value, name: 'Пробег' },
+      { min: document.getElementById('filter-power-min').value, max: document.getElementById('filter-power-max').value, name: 'Мощность' }
     ];
+    
     for (const r of ranges) {
       if (r.min && r.max && Number(r.min) > Number(r.max)) {
         alert(`Ошибка в фильтре "${r.name}": значение "От" не может быть больше "До".`);
         return;
       }
     }
-    fetchCars(); // Загружаем данные с сервера с учетом фильтров
+    fetchCars(); 
   }
 
   async function fetchCars() {
-    const f = {
-      search: document.getElementById('filter-search')?.value || '',
-      brand: document.getElementById('filter-brand').value,
-      // ... остальные поля ...
-      sort: document.getElementById('filter-sort').value,
-    };
-
-    // Собираем параметры для URL
     const params = new URLSearchParams();
     params.set('page', currentPage);
     params.set('limit', itemsPerPage);
-    if (f.search) params.set('search', f.search);
-    if (f.brand) params.set('brand', f.brand);
-    // ... добавляем все остальные поля ...
-    params.set('sort', f.sort);
+    
+    const search = document.getElementById('filter-search')?.value;
+    const brand = document.getElementById('filter-brand').value;
+    const body = document.getElementById('filter-body').value;
+    const transmission = document.getElementById('filter-transmission').value;
+    const drive = document.getElementById('filter-drive').value;
+    const priceMin = document.getElementById('filter-price-min').value;
+    const priceMax = document.getElementById('filter-price-max').value;
+    const yearMin = document.getElementById('filter-year-min').value;
+    const yearMax = document.getElementById('filter-year-max').value;
+    const mileageMin = document.getElementById('filter-mileage-min').value;
+    const mileageMax = document.getElementById('filter-mileage-max').value;
+    const powerMin = document.getElementById('filter-power-min').value;
+    const powerMax = document.getElementById('filter-power-max').value;
+    const sort = document.getElementById('filter-sort').value;
 
-    // Обновляем URL
+    if (search) params.set('search', search);
+    if (brand) params.set('brand', brand);
+    if (body) params.set('body', body);
+    if (transmission) params.set('transmission', transmission);
+    if (drive) params.set('drive', drive);
+    if (priceMin) params.set('price_min', priceMin);
+    if (priceMax) params.set('price_max', priceMax);
+    if (yearMin) params.set('year_min', yearMin);
+    if (yearMax) params.set('year_max', yearMax);
+    if (mileageMin) params.set('mileage_min', mileageMin);
+    if (mileageMax) params.set('mileage_max', mileageMax);
+    if (powerMin) params.set('power_min', powerMin);
+    if (powerMax) params.set('power_max', powerMax);
+    if (sort !== 'price-up') params.set('sort', sort);
+
     const newUrl = window.location.pathname + '?' + params.toString();
     window.history.pushState({}, '', newUrl);
 
-    // Запрос к API
     try {
       const res = await fetch(`/api/cars?${params.toString()}`);
       const data = await res.json();
@@ -167,6 +183,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     const btnNext = document.getElementById('btn-next');
     const pageInfo = document.getElementById('page-info');
     
+    if (!pagination || !btnPrev || !btnNext || !pageInfo) return;
+
     const totalPages = Math.ceil(total / itemsPerPage);
     
     if (totalPages <= 1) {
@@ -184,12 +202,99 @@ document.addEventListener('DOMContentLoaded', async () => {
   function renderCars(cars) {
     if (cars.length === 0) {
       grid.innerHTML = '';
-      document.getElementById('empty-notice').classList.remove('hidden');
+      if (emptyNotice) emptyNotice.classList.remove('hidden');
       return;
     }
-    document.getElementById('empty-notice').classList.add('hidden');
-    
-    grid.innerHTML = cars.map(car => { /* ... */ }).join('');
+    if (emptyNotice) emptyNotice.classList.add('hidden');
+
+    grid.innerHTML = cars.map(car => {
+      const isCompared = favoriteIds.includes(car.id);
+      const cardClass = isCompared ? 'card is-compared' : 'card';
+      const btnText = isCompared ? 'Убрать из сравнения' : 'В сравнение';
+      const btnClass = isCompared ? 'btn btn--ghost btn-small' : 'btn btn-small';
+
+      return `
+      <li class="${cardClass}" id="card-${car.id}">
+        <a class="card__link" href="car.html?id=${car.id}">
+          <div class="card__media">
+            <img src="/static/${escapeHTML(car.image_url)}" alt="${escapeHTML(car.brand)} ${escapeHTML(car.model)}">
+          </div>
+        </a>
+        <div class="card__body">
+          <h2><a class="card__link" href="car.html?id=${car.id}">${escapeHTML(car.brand)} ${escapeHTML(car.model)}</a></h2>
+          <p>${escapeHTML(car.body)} · ${car.year} · ${escapeHTML(car.engine)} · ${car.power} л.с.<br>${car.mileage.toLocaleString('ru-RU')} км</p>
+          <p class="card__price">${car.price.toLocaleString('ru-RU')} ₽</p>
+          <button class="${btnClass} btn-card-compare" data-id="${car.id}">${btnText}</button>
+        </div>
+      </li>
+    `}).join('');
+
+    document.querySelectorAll('.btn-card-compare').forEach(btn => btn.addEventListener('click', handleCompareClick));
   }
 
+  async function refreshFavorites() {
+    try {
+      const favRes = await fetch('/api/favorites');
+      if (favRes.ok) {
+        const favs = await favRes.json();
+        favoriteIds = favs.map(f => f.id);
+        const counter = document.getElementById('compare-count');
+        const link = document.getElementById('compare-link');
+        if (counter && link) {
+          if (favoriteIds.length > 0) {
+            link.style.visibility = 'visible';
+            counter.textContent = favoriteIds.length;
+          } else {
+            link.style.visibility = 'hidden';
+          }
+        }
+      }
+    } catch (e) {}
+  }
+
+  async function handleCompareClick(e) {
+    e.preventDefault();
+    const btn = e.currentTarget;
+    const carId = Number(btn.dataset.id);
+    const isCompared = favoriteIds.includes(carId);
+
+    const method = isCompared ? 'DELETE' : 'POST';
+    const url = isCompared ? `/api/favorites/${carId}` : '/api/favorites';
+    const fetchOptions = { method };
+    if (!isCompared) {
+      fetchOptions.headers = { 'Content-Type': 'application/json' };
+      fetchOptions.body = JSON.stringify({ car_id: carId });
+    }
+
+    const res = await fetch(url, fetchOptions);
+
+    if (res.ok) {
+      if (isCompared) {
+        favoriteIds = favoriteIds.filter(id => id !== carId);
+      } else {
+        favoriteIds.push(carId);
+      }
+      
+      const card = document.getElementById(`card-${carId}`);
+      if (card && btn) {
+        if (isCompared) {
+          card.classList.remove('is-compared');
+          btn.textContent = 'В сравнение';
+          btn.classList.remove('btn--ghost');
+        } else {
+          card.classList.add('is-compared');
+          btn.textContent = 'Убрать из сравнения';
+          btn.classList.add('btn--ghost');
+        }
+      }
+      await refreshFavorites();
+    } else if (res.status === 401) {
+      document.getElementById('auth-modal').classList.remove('hidden');
+    } else if (res.status === 400) {
+      const err = await res.json();
+      alert(err.detail || 'Ошибка при добавлении');
+    } else {
+      alert('Ошибка при добавлении');
+    }
+  }
 });
