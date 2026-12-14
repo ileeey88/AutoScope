@@ -3,10 +3,16 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (!grid) return;
 
   try {
-    const res = await fetch('/api/cars');
-    const cars = await res.json();
+    // Запрашиваем 4 машины для главной страницы
+    const res = await fetch('/api/cars?limit=4');
+    if (!res.ok) throw new Error('Ошибка сервера');
     
-    const featured = cars.slice(0, 4);
+    const data = await res.json();
+    
+    // ВАЖНО: теперь сервер возвращает объект {cars: [...], total: ...}
+    // Берем массив из поля cars
+    const featured = data.cars || [];
+
     grid.innerHTML = featured.map(car => `
       <article class="card">
         <a class="card__link" href="car.html?id=${car.id}">
@@ -22,6 +28,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       </article>
     `).join('');
   } catch (e) {
+    console.error('Ошибка загрузки популярных моделей:', e);
     grid.innerHTML = '<p>Не удалось загрузить автомобили</p>';
   }
 });
