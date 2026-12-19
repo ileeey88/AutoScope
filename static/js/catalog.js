@@ -66,12 +66,19 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
-  async function fillFilterOptions() {
+    async function fillFilterOptions() {
     try {
-      const res = await fetch('/api/cars?limit=100'); 
-      const data = await res.json();
-      const cars = data.cars;
+      const res = await fetch('/api/cars?limit=100');
+      if (!res.ok) throw new Error('Ошибка сервера');
       
+      const data = await res.json();
+      const cars = data.cars || [];
+      
+      if (cars.length === 0) {
+        console.warn('Сервер вернул пустой список машин для фильтров');
+        return;
+      }
+
       const brands = [...new Set(cars.map(c => c.brand))].sort();
       const bodies = [...new Set(cars.map(c => c.body))].sort();
       const transmissions = [...new Set(cars.map(c => c.transmission))].sort();
@@ -79,14 +86,23 @@ document.addEventListener('DOMContentLoaded', async () => {
       
       const addOptions = (id, values) => {
         const el = document.getElementById(id);
-        if (el) values.forEach(v => el.insertAdjacentHTML('beforeend', `<option value="${escapeHTML(v)}">${escapeHTML(v)}</option>`));
+        if (el) {
+          values.forEach(v => {
+            const opt = document.createElement('option');
+            opt.value = v;
+            opt.textContent = v;
+            el.appendChild(opt);
+          });
+        }
       };
 
       addOptions('filter-brand', brands);
       addOptions('filter-body', bodies);
       addOptions('filter-transmission', transmissions);
       addOptions('filter-drive', drives);
-    } catch(e) { console.error('Ошибка загрузки фильтров', e); }
+    } catch(e) { 
+      console.error('Ошибка загрузки фильтров', e); 
+    }
   }
 
   function applyFiltersFromURL() {
