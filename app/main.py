@@ -74,7 +74,7 @@ async def get_exchange_rate():
 @app.get("/api/cars")
 def api_list_cars(
     page: int = Query(1, ge=1), 
-    limit: int = Query(12, ge=1, le=50), 
+    limit: int = Query(12, ge=1, le=1000), 
     brand: str | None = None,
     body: str | None = None,
     transmission: str | None = None,
